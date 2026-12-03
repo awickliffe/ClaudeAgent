@@ -1,0 +1,304 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 60;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		CA0000000000000000000002 /* About.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA0000000000000000000001 /* About.swift */; };
+		CA0000000000000000000004 /* AgentCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA0000000000000000000003 /* AgentCatalog.swift */; };
+		CA0000000000000000000006 /* AgentOptions.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA0000000000000000000005 /* AgentOptions.swift */; };
+		CA0000000000000000000008 /* AgentPickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA0000000000000000000007 /* AgentPickerView.swift */; };
+		CA000000000000000000000A /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA0000000000000000000009 /* AppDelegate.swift */; };
+		CA000000000000000000000C /* BundledFonts.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA000000000000000000000B /* BundledFonts.swift */; };
+		CA000000000000000000000E /* Settings.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA000000000000000000000D /* Settings.swift */; };
+		CA0000000000000000000010 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA000000000000000000000F /* SettingsView.swift */; };
+		CA0000000000000000000012 /* TabWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA0000000000000000000011 /* TabWindowController.swift */; };
+		CA0000000000000000000014 /* main.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA0000000000000000000013 /* main.swift */; };
+		CA0000000000000000000016 /* AppIcon.icns in Resources */ = {isa = PBXBuildFile; fileRef = CA0000000000000000000015 /* AppIcon.icns */; };
+		CA0000000000000000000018 /* MenuIcon.png in Resources */ = {isa = PBXBuildFile; fileRef = CA0000000000000000000017 /* MenuIcon.png */; };
+		CA000000000000000000001A /* MenuIcon@2x.png in Resources */ = {isa = PBXBuildFile; fileRef = CA0000000000000000000019 /* MenuIcon@2x.png */; };
+		CA000000000000000000001C /* Fonts in Resources */ = {isa = PBXBuildFile; fileRef = CA000000000000000000001B /* Fonts */; };
+		CA000000000000000000002B /* SwiftTerm in Frameworks */ = {isa = PBXBuildFile; productRef = CA000000000000000000002A /* SwiftTerm */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		CA0000000000000000000022 /* Claude Agent.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Claude Agent.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		CA0000000000000000000001 /* About.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = About.swift; sourceTree = "<group>"; };
+		CA0000000000000000000003 /* AgentCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentCatalog.swift; sourceTree = "<group>"; };
+		CA0000000000000000000005 /* AgentOptions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentOptions.swift; sourceTree = "<group>"; };
+		CA0000000000000000000007 /* AgentPickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentPickerView.swift; sourceTree = "<group>"; };
+		CA0000000000000000000009 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		CA000000000000000000000B /* BundledFonts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BundledFonts.swift; sourceTree = "<group>"; };
+		CA000000000000000000000D /* Settings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Settings.swift; sourceTree = "<group>"; };
+		CA000000000000000000000F /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		CA0000000000000000000011 /* TabWindowController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TabWindowController.swift; sourceTree = "<group>"; };
+		CA0000000000000000000013 /* main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = main.swift; sourceTree = "<group>"; };
+		CA0000000000000000000015 /* AppIcon.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = AppIcon.icns; sourceTree = "<group>"; };
+		CA0000000000000000000017 /* MenuIcon.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = MenuIcon.png; sourceTree = "<group>"; };
+		CA0000000000000000000019 /* MenuIcon@2x.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "MenuIcon@2x.png"; sourceTree = "<group>"; };
+		CA000000000000000000001B /* Fonts */ = {isa = PBXFileReference; lastKnownFileType = folder; path = Fonts; sourceTree = "<group>"; };
+		CA0000000000000000000033 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		CA0000000000000000000032 /* Base.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Base.xcconfig; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		CA0000000000000000000027 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				CA000000000000000000002B /* SwiftTerm in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		CA000000000000000000001D = {
+			isa = PBXGroup;
+			children = (
+				CA000000000000000000001E,
+				CA000000000000000000001F,
+				CA0000000000000000000020,
+				CA0000000000000000000021,
+			);
+			sourceTree = "<group>";
+		};
+		CA000000000000000000001E = {
+			isa = PBXGroup;
+			children = (
+				CA0000000000000000000001,
+				CA0000000000000000000003,
+				CA0000000000000000000005,
+				CA0000000000000000000007,
+				CA0000000000000000000009,
+				CA000000000000000000000B,
+				CA000000000000000000000D,
+				CA000000000000000000000F,
+				CA0000000000000000000011,
+				CA0000000000000000000013,
+			);
+			path = Sources/ClaudeAgent; sourceTree = "<group>";
+		};
+		CA000000000000000000001F = {
+			isa = PBXGroup;
+			children = (
+				CA0000000000000000000033,
+				CA0000000000000000000015,
+				CA0000000000000000000017,
+				CA0000000000000000000019,
+				CA000000000000000000001B,
+			);
+			path = Resources; sourceTree = "<group>";
+		};
+		CA0000000000000000000020 = {
+			isa = PBXGroup;
+			children = (
+				CA0000000000000000000032,
+			);
+			path = Config; sourceTree = "<group>";
+		};
+		CA0000000000000000000021 = {
+			isa = PBXGroup;
+			children = (
+				CA0000000000000000000022,
+			);
+			name = Products; sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		CA0000000000000000000023 /* Claude Agent */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = CA0000000000000000000031;
+			buildPhases = (
+				CA0000000000000000000025 /* Sources */,
+				CA0000000000000000000027 /* Frameworks */,
+				CA0000000000000000000026 /* Resources */,
+				CA0000000000000000000028 /* Copy License Texts */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = "Claude Agent";
+			packageProductDependencies = (
+				CA000000000000000000002A /* SwiftTerm */,
+			);
+			productName = ClaudeAgent;
+			productReference = CA0000000000000000000022 /* Claude Agent.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		CA0000000000000000000024 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2600;
+				LastUpgradeCheck = 2600;
+			};
+			buildConfigurationList = CA0000000000000000000030;
+			compatibilityVersion = "Xcode 15.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = CA000000000000000000001D;
+			packageReferences = (
+				CA0000000000000000000029 /* XCRemoteSwiftPackageReference "SwiftTerm" */,
+			);
+			productRefGroup = CA0000000000000000000021 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				CA0000000000000000000023 /* Claude Agent */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		CA0000000000000000000026 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				CA0000000000000000000016 /* AppIcon.icns in Resources */,
+				CA0000000000000000000018 /* MenuIcon.png in Resources */,
+				CA000000000000000000001A /* MenuIcon@2x.png in Resources */,
+				CA000000000000000000001C /* Fonts in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		CA0000000000000000000028 /* Copy License Texts */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+			);
+			name = "Copy License Texts";
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "set -e\nLIC=\"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/Licenses\"\nmkdir -p \"$LIC\"\ncp \"$SRCROOT/Resources/Fonts/OFL.txt\" \"$LIC/CourierPrimeCode-OFL.txt\"\n# SwiftTerm is checked out under DerivedData/<project>/SourcePackages.\nST=\"\"\nfor d in \"$BUILD_DIR/../../SourcePackages\" \"$BUILD_ROOT/../../SourcePackages\" \"$SRCROOT/.build\"; do\n  if [ -f \"$d/checkouts/SwiftTerm/LICENSE\" ]; then ST=\"$d/checkouts/SwiftTerm/LICENSE\"; break; fi\ndone\nif [ -n \"$ST\" ]; then cp \"$ST\" \"$LIC/SwiftTerm-LICENSE.txt\"; else echo \"warning: SwiftTerm LICENSE not found; About > Show License Files will lack it\"; fi\n";
+		};
+/* End PBXShellScriptBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		CA0000000000000000000025 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				CA0000000000000000000002 /* About.swift in Sources */,
+				CA0000000000000000000004 /* AgentCatalog.swift in Sources */,
+				CA0000000000000000000006 /* AgentOptions.swift in Sources */,
+				CA0000000000000000000008 /* AgentPickerView.swift in Sources */,
+				CA000000000000000000000A /* AppDelegate.swift in Sources */,
+				CA000000000000000000000C /* BundledFonts.swift in Sources */,
+				CA000000000000000000000E /* Settings.swift in Sources */,
+				CA0000000000000000000010 /* SettingsView.swift in Sources */,
+				CA0000000000000000000012 /* TabWindowController.swift in Sources */,
+				CA0000000000000000000014 /* main.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		CA000000000000000000002C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		CA000000000000000000002D /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+			};
+			name = Release;
+		};
+		CA000000000000000000002E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = CA0000000000000000000032 /* Base.xcconfig */;
+			buildSettings = {
+			};
+			name = Debug;
+		};
+		CA000000000000000000002F /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = CA0000000000000000000032 /* Base.xcconfig */;
+			buildSettings = {
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		CA0000000000000000000030 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				CA000000000000000000002C /* Debug */,
+				CA000000000000000000002D /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		CA0000000000000000000031 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				CA000000000000000000002E /* Debug */,
+				CA000000000000000000002F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		CA0000000000000000000029 /* XCRemoteSwiftPackageReference "SwiftTerm" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/migueldeicaza/SwiftTerm.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 1.2.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		CA000000000000000000002A /* SwiftTerm */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = CA0000000000000000000029 /* XCRemoteSwiftPackageReference "SwiftTerm" */;
+			productName = SwiftTerm;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = CA0000000000000000000024 /* Project object */;
+}

@@ -43,12 +43,35 @@ cd ClaudeAgent
 
 The build signs the app with your first *Apple Development* or *Developer ID Application* certificate. Set `SIGN_IDENTITY` to choose a different one. A stable signature lets macOS remember the permissions you grant. If no certificate is found, the app is signed ad-hoc, and macOS asks again after every rebuild.
 
-To work on the code:
+To work on the code from the command line:
 
 ```bash
 swift build
 swift run
 ```
+
+`swift run` starts a bare executable, not an app bundle. It has no menu bar icon and no bundled font. Use Xcode or `./build.sh` to see the real app.
+
+### Working in Xcode
+
+Open `ClaudeAgent.xcodeproj` and run the **Claude Agent** scheme (⌘R). The project builds the same app bundle as `build.sh`. The bundle includes the icon, the menu bar icon, the bundled font, and the license texts.
+
+- **First open.** Xcode fetches SwiftTerm and asks you to trust its *SwiftTermBuildInfoPlugin*. Click **Trust & Enable**.
+- **Signing.** Shared settings live in `Config/Base.xcconfig`. Put your team in `Config/Local.xcconfig`, which git ignores:
+
+  ```
+  DEVELOPMENT_TEAM = ABCDE12345
+  CODE_SIGN_IDENTITY = Apple Development
+  ```
+
+  Without that file, Xcode signs the app to run locally only, and macOS asks for permissions again after each rebuild.
+- **Command line.** `xcodebuild` needs a flag to skip the plug-in trust prompt:
+
+  ```bash
+  xcodebuild -project ClaudeAgent.xcodeproj -scheme "Claude Agent" -skipPackagePluginValidation build
+  ```
+
+If you add a source file, add it to the Xcode target. `Package.swift` picks it up on its own.
 
 ## Keyboard shortcuts
 
@@ -118,6 +141,10 @@ The bundled font is registered for this app only when it launches. Nothing is in
 ```
 Package.swift                  SwiftPM manifest (SwiftTerm dependency)
 build.sh                       Builds and optionally installs the .app bundle
+ClaudeAgent.xcodeproj          Xcode project (app target, shared scheme)
+Config/
+  Base.xcconfig                Xcode build settings
+  Local.xcconfig               Your signing team (not in git)
 Resources/
   Info.plist                   App bundle metadata
   AppIcon.icns                 App icon
