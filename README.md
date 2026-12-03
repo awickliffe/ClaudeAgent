@@ -9,9 +9,9 @@
 ![macOS 13+](https://img.shields.io/badge/macOS-13%2B-000000?logo=apple&logoColor=white)
 ![Swift 5.9](https://img.shields.io/badge/Swift-5.9-F05138?logo=swift&logoColor=white)
 ![Xcode 26](https://img.shields.io/badge/Xcode-26-147EFB?logo=xcode&logoColor=white)
-[![Latest release](https://img.shields.io/github/v/release/awickliffe/AgentCLI?label=release&color=F26B1D)](https://github.com/awickliffe/AgentCLI/releases/latest)
+[![Latest release](https://img.shields.io/github/v/release/orangemacdotcom/AgentCLI?label=release&color=F26B1D)](https://github.com/orangemacdotcom/AgentCLI/releases/latest)
 
-**[⬇︎ Download Agent CLI for macOS](https://github.com/awickliffe/AgentCLI/releases/latest/download/Agent-CLI.zip)**<br>
+**[⬇︎ Download Agent CLI for macOS](https://github.com/orangemacdotcom/AgentCLI/releases/latest/download/Agent-CLI.zip)**<br>
 <sub>Universal (Apple silicon and Intel) · macOS 13 or later · Notarized by Apple</sub>
 
 </div>
@@ -66,7 +66,7 @@ Agents whose description has the form `Alias for the qa agent (display name mori
 
 ### Download
 
-1. Download **[Agent-CLI.zip](https://github.com/awickliffe/AgentCLI/releases/latest/download/Agent-CLI.zip)** from the [latest release](https://github.com/awickliffe/AgentCLI/releases/latest).
+1. Download **[Agent-CLI.zip](https://github.com/orangemacdotcom/AgentCLI/releases/latest/download/Agent-CLI.zip)** from the [latest release](https://github.com/orangemacdotcom/AgentCLI/releases/latest).
 2. Unzip it and move **Agent CLI** to your Applications folder.
 3. Open it. The app is signed with Developer ID and notarized by Apple, so it opens without a security warning.
 
@@ -75,7 +75,7 @@ You also need the [Claude Code](https://docs.claude.com/en/docs/claude-code) CLI
 ### Build from source
 
 ```bash
-git clone https://github.com/awickliffe/AgentCLI.git
+git clone https://github.com/orangemacdotcom/AgentCLI.git
 cd AgentCLI
 ./build.sh --install
 ```
