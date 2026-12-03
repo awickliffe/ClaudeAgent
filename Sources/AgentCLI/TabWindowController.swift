@@ -30,11 +30,11 @@ final class TabWindowController: NSWindowController, NSWindowDelegate, LocalProc
             styleMask: [.titled, .closable, .miniaturizable, .resizable],
             backing: .buffered, defer: false)
         window.tabbingMode = .preferred
-        window.tabbingIdentifier = "ClaudeAgentTab"
+        window.tabbingIdentifier = "AgentCLITab"
         window.minSize = NSSize(width: 560, height: 440)
         window.isReleasedWhenClosed = false
         window.center()
-        window.setFrameAutosaveName("ClaudeAgentWindow")
+        window.setFrameAutosaveName("AgentCLIWindow")
         super.init(window: window)
         window.delegate = self
         // The red button hides the app (sessions keep running); ⌘W or a tab's × ends a tab.
@@ -77,7 +77,7 @@ final class TabWindowController: NSWindowController, NSWindowDelegate, LocalProc
         guard FileManager.default.fileExists(atPath: directory, isDirectory: &isDir), isDir.boolValue else {
             let alert = NSAlert()
             alert.messageText = "Folder not available"
-            alert.informativeText = "\((directory as NSString).abbreviatingWithTildeInPath) doesn't exist or Claude Agent "
+            alert.informativeText = "\((directory as NSString).abbreviatingWithTildeInPath) doesn't exist or Agent CLI "
                 + "isn't allowed to open it. Choose another folder, or allow access in System Settings › Privacy & Security."
             alert.beginSheetModal(for: window)
             return
@@ -160,7 +160,7 @@ final class TabWindowController: NSWindowController, NSWindowDelegate, LocalProc
         }
         env["TERM"] = "xterm-256color"
         env["COLORTERM"] = "truecolor"
-        env["TERM_PROGRAM"] = "ClaudeAgent"
+        env["TERM_PROGRAM"] = "AgentCLI"
         if env["LANG"] == nil { env["LANG"] = "en_US.UTF-8" }
         return env.map { "\($0.key)=\($0.value)" }
     }

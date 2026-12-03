@@ -1,12 +1,12 @@
-// Shared build settings for the Xcode project (ClaudeAgent.xcodeproj).
+// Shared build settings for the Xcode project (AgentCLI.xcodeproj).
 // Your signing team goes in Config/Local.xcconfig, which git ignores, e.g.:
 //   DEVELOPMENT_TEAM = ABCDE12345
 // Without it, Xcode signs the app to run locally only (ad-hoc).
 
-PRODUCT_NAME = Claude Agent
-EXECUTABLE_NAME = ClaudeAgent
-PRODUCT_MODULE_NAME = ClaudeAgent
-PRODUCT_BUNDLE_IDENTIFIER = com.wickliffe.ClaudeAgent
+PRODUCT_NAME = Agent CLI
+EXECUTABLE_NAME = AgentCLI
+PRODUCT_MODULE_NAME = AgentCLI
+PRODUCT_BUNDLE_IDENTIFIER = com.wickliffe.AgentCLI
 INFOPLIST_FILE = Resources/Info.plist
 MACOSX_DEPLOYMENT_TARGET = 13.0
 SWIFT_VERSION = 5.0

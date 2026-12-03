@@ -1,14 +1,14 @@
 #!/bin/zsh
-# Builds "Claude Agent.app" into ./build. Pass --install to also copy it to ~/Applications.
+# Builds "Agent CLI.app" into ./build. Pass --install to also copy it to ~/Applications.
 set -euo pipefail
 cd "$(dirname "$0")"
 
 swift build -c release
 
-APP="build/Claude Agent.app"
+APP="build/Agent CLI.app"
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
-cp .build/release/ClaudeAgent "$APP/Contents/MacOS/ClaudeAgent"
+cp .build/release/AgentCLI "$APP/Contents/MacOS/AgentCLI"
 cp Resources/Info.plist "$APP/Contents/Info.plist"
 cp Resources/MenuIcon.png Resources/MenuIcon@2x.png "$APP/Contents/Resources/"
 # App icon: compile the Icon Composer file into Assets.car (Liquid Glass on macOS 26,
@@ -37,7 +37,7 @@ echo "Built $APP"
 
 if [[ "${1:-}" == "--install" ]]; then
   mkdir -p "$HOME/Applications"
-  rm -rf "$HOME/Applications/Claude Agent.app"
-  ditto "$APP" "$HOME/Applications/Claude Agent.app"
-  echo "Installed to ~/Applications/Claude Agent.app"
+  rm -rf "$HOME/Applications/Agent CLI.app"
+  ditto "$APP" "$HOME/Applications/Agent CLI.app"
+  echo "Installed to ~/Applications/Agent CLI.app"
 fi

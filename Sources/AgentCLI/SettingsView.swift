@@ -13,7 +13,7 @@ final class SettingsWindowController: NSWindowController {
         window.tabbingMode = .disallowed
         window.contentView = NSHostingView(rootView: SettingsView(settings: .shared))
         window.center()
-        window.setFrameAutosaveName("ClaudeAgentSettings")
+        window.setFrameAutosaveName("AgentCLISettings")
         super.init(window: window)
     }
 

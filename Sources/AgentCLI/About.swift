@@ -106,7 +106,7 @@ private struct AboutView: View {
                 .resizable()
                 .frame(width: 96, height: 96)
             VStack(spacing: 2) {
-                Text("Claude Agent").font(.title2.weight(.semibold))
+                Text("Agent CLI").font(.title2.weight(.semibold))
                 Text(version).font(.callout).foregroundStyle(.secondary)
             }
 

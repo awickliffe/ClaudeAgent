@@ -2,14 +2,14 @@
 import PackageDescription
 
 let package = Package(
-    name: "ClaudeAgent",
+    name: "AgentCLI",
     platforms: [.macOS(.v13)],
     dependencies: [
         .package(url: "https://github.com/migueldeicaza/SwiftTerm.git", from: "1.2.0"),
     ],
     targets: [
         .executableTarget(
-            name: "ClaudeAgent",
+            name: "AgentCLI",
             dependencies: [.product(name: "SwiftTerm", package: "SwiftTerm")]
         ),
     ]

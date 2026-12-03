@@ -2,10 +2,10 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-    <key>CFBundleName</key><string>Claude Agent</string>
-    <key>CFBundleDisplayName</key><string>Claude Agent</string>
-    <key>CFBundleExecutable</key><string>ClaudeAgent</string>
-    <key>CFBundleIdentifier</key><string>com.wickliffe.ClaudeAgent</string>
+    <key>CFBundleName</key><string>Agent CLI</string>
+    <key>CFBundleDisplayName</key><string>Agent CLI</string>
+    <key>CFBundleExecutable</key><string>AgentCLI</string>
+    <key>CFBundleIdentifier</key><string>com.wickliffe.AgentCLI</string>
     <key>CFBundleIconFile</key><string>AppIcon</string>
     <key>CFBundleIconName</key><string>AppIcon</string>
     <key>CFBundlePackageType</key><string>APPL</string>

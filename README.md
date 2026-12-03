@@ -1,4 +1,4 @@
-# Claude Agent
+# Agent CLI
 
 A native macOS app that runs the [Claude Code](https://docs.claude.com/en/docs/claude-code) CLI in tabs, one agent per tab.
 
@@ -18,7 +18,7 @@ When the app starts, and each time you open a new tab, it asks which agent to ru
   - **Open Current Session**
   - **New Agent Session**
   - **About**
-  - **Exit Claude Code**, which asks first if sessions are still running.
+  - **Exit Agent CLI**, which asks first if sessions are still running.
 
   The menu also shows how many sessions are running.
 - **Settings (⌘,):** font, colors, cursor, terminal behavior and session defaults, applied live to open tabs.
@@ -34,12 +34,12 @@ When the app starts, and each time you open a new tab, it asks which agent to ru
 ## Build and install
 
 ```bash
-git clone https://github.com/awickliffe/ClaudeAgent.git
-cd ClaudeAgent
+git clone https://github.com/awickliffe/AgentCLI.git
+cd AgentCLI
 ./build.sh --install
 ```
 
-`./build.sh` builds `build/Claude Agent.app`. With `--install` it also copies the app to `~/Applications`.
+`./build.sh` builds `build/Agent CLI.app`. With `--install` it also copies the app to `~/Applications`.
 
 The build signs the app with your first *Apple Development* or *Developer ID Application* certificate. Set `SIGN_IDENTITY` to choose a different one. A stable signature lets macOS remember the permissions you grant. If no certificate is found, the app is signed ad-hoc, and macOS asks again after every rebuild.
 
@@ -54,7 +54,7 @@ swift run
 
 ### Working in Xcode
 
-Open `ClaudeAgent.xcodeproj` and run the **Claude Agent** scheme (⌘R). The project builds the same app bundle as `build.sh`. The bundle includes the icon, the menu bar icon, the bundled font, and the license texts.
+Open `AgentCLI.xcodeproj` and run the **Agent CLI** scheme (⌘R). The project builds the same app bundle as `build.sh`. The bundle includes the icon, the menu bar icon, the bundled font, and the license texts.
 
 - **First open.** Xcode fetches SwiftTerm and asks you to trust its *SwiftTermBuildInfoPlugin*. Click **Trust & Enable**.
 - **Signing.** Shared settings live in `Config/Base.xcconfig`. Put your team in `Config/Local.xcconfig`, which git ignores:
@@ -68,7 +68,7 @@ Open `ClaudeAgent.xcodeproj` and run the **Claude Agent** scheme (⌘R). The pro
 - **Command line.** `xcodebuild` needs a flag to skip the plug-in trust prompt:
 
   ```bash
-  xcodebuild -project ClaudeAgent.xcodeproj -scheme "Claude Agent" -skipPackagePluginValidation build
+  xcodebuild -project AgentCLI.xcodeproj -scheme "Agent CLI" -skipPackagePluginValidation build
   ```
 
 If you add a source file, add it to the Xcode target. `Package.swift` picks it up on its own.
@@ -141,7 +141,7 @@ The bundled font is registered for this app only when it launches. Nothing is in
 ```
 Package.swift                  SwiftPM manifest (SwiftTerm dependency)
 build.sh                       Builds and optionally installs the .app bundle
-ClaudeAgent.xcodeproj          Xcode project (app target, shared scheme)
+AgentCLI.xcodeproj             Xcode project (app target, shared scheme)
 Config/
   Base.xcconfig                Xcode build settings
   Local.xcconfig               Your signing team (not in git)
@@ -150,7 +150,7 @@ Resources/
   AppIcon.icon                 App icon (Icon Composer; compiled by actool)
   Fonts/                       Courier Prime Code (regular, italic) and its OFL.txt license
   MenuIcon.png, @2x            Menu bar template icon
-Sources/ClaudeAgent/
+Sources/AgentCLI/
   main.swift                   App entry point
   AppDelegate.swift            Menus, menu bar item, tabs, Dock show/hide, quit
   TabWindowController.swift    One tab: agent picker, then a terminal session
@@ -160,6 +160,7 @@ Sources/ClaudeAgent/
   SettingsView.swift           SwiftUI Settings window
   About.swift                  About panel with the signed-in Claude account
   BundledFonts.swift           Registers the bundled font; font copyright notice
+  Migration.swift              Carries settings over from the old "Claude Agent" app
 ```
 
 ## Troubleshooting

@@ -97,7 +97,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         image?.isTemplate = true
         image?.size = NSSize(width: 18, height: 18)
         item.button?.image = image
-        item.button?.toolTip = "Claude Code"
+        item.button?.toolTip = "Agent CLI"
 
         let menu = NSMenu()
         menu.delegate = self
@@ -110,7 +110,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         menu.addItem(sessions)
         sessionsItem = sessions
         menu.addItem(.separator())
-        menu.addItem(withTitle: "Exit Claude Code", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "")
+        menu.addItem(withTitle: "Exit Agent CLI", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "")
         menu.items.forEach { if $0.action != #selector(NSApplication.terminate(_:)) { $0.target = self } }
         item.menu = menu
         statusItem = item
@@ -145,7 +145,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func buildMenu() -> NSMenu {
         let main = NSMenu()
-        let appName = "Claude Agent"
+        let appName = "Agent CLI"
 
         let appMenu = NSMenu()
         appMenu.addItem(withTitle: "About \(appName)", action: #selector(showAbout(_:)), keyEquivalent: "")

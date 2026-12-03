@@ -17,6 +17,7 @@
 		CA0000000000000000000010 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA000000000000000000000F /* SettingsView.swift */; };
 		CA0000000000000000000012 /* TabWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA0000000000000000000011 /* TabWindowController.swift */; };
 		CA0000000000000000000014 /* main.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA0000000000000000000013 /* main.swift */; };
+		CA00000000000000000000F2 /* Migration.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA00000000000000000000F1 /* Migration.swift */; };
 		CA0000000000000000000016 /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = CA0000000000000000000015 /* AppIcon.icon */; };
 		CA0000000000000000000018 /* MenuIcon.png in Resources */ = {isa = PBXBuildFile; fileRef = CA0000000000000000000017 /* MenuIcon.png */; };
 		CA000000000000000000001A /* MenuIcon@2x.png in Resources */ = {isa = PBXBuildFile; fileRef = CA0000000000000000000019 /* MenuIcon@2x.png */; };
@@ -25,7 +26,7 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		CA0000000000000000000022 /* Claude Agent.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Claude Agent.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		CA0000000000000000000022 /* Agent CLI.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Agent CLI.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		CA0000000000000000000001 /* About.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = About.swift; sourceTree = "<group>"; };
 		CA0000000000000000000003 /* AgentCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentCatalog.swift; sourceTree = "<group>"; };
 		CA0000000000000000000005 /* AgentOptions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentOptions.swift; sourceTree = "<group>"; };
@@ -36,6 +37,7 @@
 		CA000000000000000000000F /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		CA0000000000000000000011 /* TabWindowController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TabWindowController.swift; sourceTree = "<group>"; };
 		CA0000000000000000000013 /* main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = main.swift; sourceTree = "<group>"; };
+		CA00000000000000000000F1 /* Migration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Migration.swift; sourceTree = "<group>"; };
 		CA0000000000000000000015 /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; path = AppIcon.icon; sourceTree = "<group>"; };
 		CA0000000000000000000017 /* MenuIcon.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = MenuIcon.png; sourceTree = "<group>"; };
 		CA0000000000000000000019 /* MenuIcon@2x.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "MenuIcon@2x.png"; sourceTree = "<group>"; };
@@ -79,8 +81,9 @@
 				CA000000000000000000000F,
 				CA0000000000000000000011,
 				CA0000000000000000000013,
+				CA00000000000000000000F1,
 			);
-			path = Sources/ClaudeAgent; sourceTree = "<group>";
+			path = Sources/AgentCLI; sourceTree = "<group>";
 		};
 		CA000000000000000000001F = {
 			isa = PBXGroup;
@@ -110,7 +113,7 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		CA0000000000000000000023 /* Claude Agent */ = {
+		CA0000000000000000000023 /* Agent CLI */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = CA0000000000000000000031;
 			buildPhases = (
@@ -123,12 +126,12 @@
 			);
 			dependencies = (
 			);
-			name = "Claude Agent";
+			name = "Agent CLI";
 			packageProductDependencies = (
 				CA000000000000000000002A /* SwiftTerm */,
 			);
-			productName = ClaudeAgent;
-			productReference = CA0000000000000000000022 /* Claude Agent.app */;
+			productName = AgentCLI;
+			productReference = CA0000000000000000000022 /* Agent CLI.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -157,7 +160,7 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				CA0000000000000000000023 /* Claude Agent */,
+				CA0000000000000000000023 /* Agent CLI */,
 			);
 		};
 /* End PBXProject section */
@@ -209,6 +212,7 @@
 				CA0000000000000000000010 /* SettingsView.swift in Sources */,
 				CA0000000000000000000012 /* TabWindowController.swift in Sources */,
 				CA0000000000000000000014 /* main.swift in Sources */,
+				CA00000000000000000000F2 /* Migration.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
