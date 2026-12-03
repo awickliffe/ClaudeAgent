@@ -276,6 +276,12 @@ docs/images/                   Images used in this README
 
 ## Release notes
 
+### 1.2
+
+- **New window (⌘N).** File › New Window opens the agent picker in a separate window. ⌘T still opens a tab.
+- **Choose Folder fixed.** The folder dialog in the agent picker and in Settings now opens reliably, as a sheet on the window, instead of sometimes leaving the app spinning.
+- **New folders.** You can create a folder from the folder dialog.
+
 ### 1.1
 
 - **Drag and drop.** Drop files, folders or images onto a session to paste their paths, escaped the way Terminal.app does. Claude Code attaches dropped images to your message.
