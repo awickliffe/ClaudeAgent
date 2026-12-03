@@ -36,7 +36,9 @@ cd ClaudeAgent
 ./build.sh --install
 ```
 
-`./build.sh` builds `build/Claude Agent.app`. With `--install` it also copies the app to `~/Applications`. The app is ad-hoc signed for local use.
+`./build.sh` builds `build/Claude Agent.app`. With `--install` it also copies the app to `~/Applications`.
+
+The build signs the app with your first *Apple Development* or *Developer ID Application* certificate. Set `SIGN_IDENTITY` to choose a different one. A stable signature lets macOS remember the permissions you grant. If no certificate is found, the app is signed ad-hoc, and macOS asks again after every rebuild.
 
 To work on the code:
 
@@ -79,6 +81,18 @@ In the agent picker, use the arrow keys and Return, or double-click an agent.
 - Extra arguments added to every `claude` command, e.g. `--model opus` (applies to new and restarted sessions)
 - Ask before closing a tab while Claude is running
 - Reset all settings
+
+## Permissions
+
+The app asks for nothing when it launches. macOS asks only when something actually uses a protected resource. Usually that's a Claude session working with files in Desktop, Documents, Downloads, a cloud-storage folder, an external or network drive, or your Photos or Music library. The prompt says a Claude session started by you wants the access. The app never checks your saved starting folder until you open a session there.
+
+macOS asks for any app that runs the Claude CLI, because the CLI and everything it runs count as this app. To review or change what you've allowed, open **System Settings › Privacy & Security** and look under **Files & Folders** and the related sections.
+
+**If your home folder is a git repository:** Claude Code runs `git status` when it starts. In a repo at `~`, that looks inside every folder in your home directory (Desktop, Documents, Pictures, Library…), so macOS can ask for several folders as soon as a session starts. To stop that, start sessions in a project folder, or tell git not to list untracked files for that one repo:
+
+```bash
+git -C ~ config status.showUntrackedFiles no
+```
 
 ## How it works
 

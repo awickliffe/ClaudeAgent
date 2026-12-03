@@ -60,6 +60,16 @@ final class TabWindowController: NSWindowController, NSWindowDelegate, LocalProc
 
     private func start(agent: Agent, directory: String) {
         guard let window else { return }
+        // First real use of the folder: if it's protected, this is when macOS asks.
+        var isDir: ObjCBool = false
+        guard FileManager.default.fileExists(atPath: directory, isDirectory: &isDir), isDir.boolValue else {
+            let alert = NSAlert()
+            alert.messageText = "Folder not available"
+            alert.informativeText = "\((directory as NSString).abbreviatingWithTildeInPath) doesn't exist or Claude Agent "
+                + "isn't allowed to open it. Choose another folder, or allow access in System Settings › Privacy & Security."
+            alert.beginSheetModal(for: window)
+            return
+        }
         Prefs.lastAgentID = agent.id
         Prefs.lastDirectory = directory
         self.agent = agent
@@ -122,7 +132,6 @@ final class TabWindowController: NSWindowController, NSWindowDelegate, LocalProc
         if !isRunning { title += " (ended)" }
         window.title = title
         window.tab.title = isRunning ? sessionLabel : "\(sessionLabel) (ended)"
-        window.representedURL = directory.map { URL(fileURLWithPath: $0) }
     }
 
     private func environment() -> [String] {

@@ -14,5 +14,15 @@
     <key>LSApplicationCategoryType</key><string>public.app-category.developer-tools</string>
     <key>NSHighResolutionCapable</key><true/>
     <key>NSPrincipalClass</key><string>NSApplication</string>
+    <!-- Shown only if a Claude session actually opens one of these. Nothing is requested up front. -->
+    <key>NSDesktopFolderUsageDescription</key><string>A Claude session you started wants to read or change files in your Desktop folder.</string>
+    <key>NSDocumentsFolderUsageDescription</key><string>A Claude session you started wants to read or change files in your Documents folder.</string>
+    <key>NSDownloadsFolderUsageDescription</key><string>A Claude session you started wants to read or change files in your Downloads folder.</string>
+    <key>NSRemovableVolumesUsageDescription</key><string>A Claude session you started wants to use files on a removable drive.</string>
+    <key>NSNetworkVolumesUsageDescription</key><string>A Claude session you started wants to use files on a network drive.</string>
+    <key>NSFileProviderDomainUsageDescription</key><string>A Claude session you started wants to use files in a cloud storage folder such as iCloud Drive, OneDrive or Google Drive.</string>
+    <key>NSPhotoLibraryUsageDescription</key><string>A Claude session you started wants to open your Photos library.</string>
+    <key>NSAppleMusicUsageDescription</key><string>A Claude session you started wants to open your Music library.</string>
+    <key>NSAppleEventsUsageDescription</key><string>A Claude session you started wants to control another app.</string>
 </dict>
 </plist>

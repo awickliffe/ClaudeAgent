@@ -125,10 +125,11 @@ enum Prefs {
     }
 
     static var lastDirectory: String {
+        // Don't check the folder here: looking inside a protected folder (Documents, Desktop…)
+        // makes macOS ask for access. It's checked only when a session actually starts.
         get {
-            if let d = UserDefaults.standard.string(forKey: dirKey),
-               FileManager.default.fileExists(atPath: d) { return d }
-            return FileManager.default.homeDirectoryForCurrentUser.path
+            UserDefaults.standard.string(forKey: dirKey)
+                ?? FileManager.default.homeDirectoryForCurrentUser.path
         }
         set { UserDefaults.standard.set(newValue, forKey: dirKey) }
     }

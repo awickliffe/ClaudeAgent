@@ -11,7 +11,16 @@ mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp .build/release/ClaudeAgent "$APP/Contents/MacOS/ClaudeAgent"
 cp Resources/Info.plist "$APP/Contents/Info.plist"
 cp Resources/AppIcon.icns Resources/MenuIcon.png Resources/MenuIcon@2x.png "$APP/Contents/Resources/"
-codesign --force --sign - "$APP"
+# Sign with a stable identity so macOS keeps the permissions you've granted across rebuilds.
+# Ad-hoc signing ("-") changes the app's identity on every build, so macOS asks again each time.
+# Override with SIGN_IDENTITY="<name or SHA-1>"; falls back to ad-hoc if no certificate is found.
+IDENTITY="${SIGN_IDENTITY:-$(security find-identity -v -p codesigning 2>/dev/null \
+  | awk '/"(Apple Development|Developer ID Application):/ {print $2; exit}')}"
+if [[ -z "$IDENTITY" ]]; then
+  IDENTITY="-"
+  echo "warning: no code-signing certificate found; signing ad-hoc (macOS will re-ask for permissions after each build)" >&2
+fi
+codesign --force --sign "$IDENTITY" "$APP"
 echo "Built $APP"
 
 if [[ "${1:-}" == "--install" ]]; then

@@ -149,9 +149,8 @@ final class AppSettings: ObservableObject {
 
     /// Folder a new tab's picker starts with.
     var startFolder: String {
-        if useLastFolder { return Prefs.lastDirectory }
-        return FileManager.default.fileExists(atPath: defaultFolder)
-            ? defaultFolder : FileManager.default.homeDirectoryForCurrentUser.path
+        // Not checked here, so opening the picker never touches a protected folder.
+        useLastFolder ? Prefs.lastDirectory : defaultFolder
     }
 
     static var monospacedFontNames: [String] {
