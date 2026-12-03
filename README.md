@@ -23,7 +23,7 @@ Agent CLI wraps the [Claude Code](https://docs.claude.com/en/docs/claude-code) c
 
 ## Features
 
-| | |
+| Feature | Description |
 | --- | --- |
 | **Agent picker** | Lists the agents in `~/.claude/agents`, the same files `claude --agent` reads. Your most-used agents come first, then the rest alphabetically. **Claude** starts a plain session with no agent. |
 | **Run options** | After you choose an agent, Agent CLI offers the ways that agent can start, such as *One issue*, *All*, *Loop* or *Demo*. They're read from the agent's own definition, so new agents need no app changes. **Custom instructions…** and **Just open** are always available. |
@@ -52,7 +52,7 @@ Agents whose description has the form `Alias for the qa agent (display name mori
 
 ## Requirements
 
-| | |
+| Requirement | Details |
 | --- | --- |
 | **To run** | macOS 13 Ventura or later |
 | **To build** | Xcode 26 or later; its `actool` compiles the Icon Composer app icon |
