@@ -12,7 +12,7 @@ When the app starts, and each time you open a new tab, it asks which agent to ru
 - **Tabs:** uses native macOS window tabs. ⌘T or the tab bar's **+** opens a new tab and asks for an agent again.
 - **Closing the window keeps sessions running:** the red close button (or ⌘⇧W) hides the window and the Dock icon. Every `claude` process keeps running.
 - **Menu bar icon:**
-  - **Open Claude Code**
+  - **Open Current Session**
   - **New Agent Session**
   - **About**
   - **Exit Claude Code**, which asks first if sessions are still running.
@@ -117,4 +117,4 @@ Sources/ClaudeAgent/
 - **"command not found: claude" in a tab:** make sure `claude` is on your `PATH` in an interactive zsh (`zsh -l -i -c 'which claude'`).
 - **An agent is missing from the picker:** the agent's `.md` file needs YAML front matter with a `name:` field, and it must be in `~/.claude/agents`.
 - **About says "Not signed in":** run `claude auth login` in a tab.
-- **The window is gone but the app is running:** click the robot in the menu bar and choose **Open Claude Code**.
+- **The window is gone but the app is running:** click the robot in the menu bar and choose **Open Current Session**.

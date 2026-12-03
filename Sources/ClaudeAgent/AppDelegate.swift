@@ -55,7 +55,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         hideFromDock()
     }
 
-    /// Menu bar "Open Claude Code": bring the windows back, or start a tab if there are none.
+    /// Menu bar "Open Current Session": bring the windows back, or start a tab if there are none.
     @objc func openWindows(_ sender: Any?) {
         showInDock()
         NSApp.unhide(nil)
@@ -100,7 +100,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         let menu = NSMenu()
         menu.delegate = self
-        menu.addItem(withTitle: "Open Claude Code", action: #selector(openWindows(_:)), keyEquivalent: "")
+        menu.addItem(withTitle: "Open Current Session", action: #selector(openWindows(_:)), keyEquivalent: "")
         menu.addItem(withTitle: "New Agent Session", action: #selector(newAgentSession(_:)), keyEquivalent: "")
         menu.addItem(withTitle: "About", action: #selector(showAbout(_:)), keyEquivalent: "")
         menu.addItem(.separator())
