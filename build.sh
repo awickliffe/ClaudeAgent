@@ -39,6 +39,10 @@ mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BINARY" "$APP/Contents/MacOS/AgentCLI"
 cp Resources/Info.plist "$APP/Contents/Info.plist"
 cp Resources/MenuIcon.png Resources/MenuIcon@2x.png "$APP/Contents/Resources/"
+# Sparkle (automatic updates). Its prebuilt framework is already universal.
+mkdir -p "$APP/Contents/Frameworks"
+ditto .build/artifacts/sparkle/Sparkle/Sparkle.xcframework/macos-arm64_x86_64/Sparkle.framework \
+  "$APP/Contents/Frameworks/Sparkle.framework"
 # App icon: compile the Icon Composer file into Assets.car (Liquid Glass on macOS 26,
 # pre-rendered images on older macOS) plus an AppIcon.icns fallback.
 xcrun actool Resources/AppIcon.icon --compile "$APP/Contents/Resources" --platform macosx \
@@ -50,6 +54,7 @@ cp Resources/Fonts/*.ttf Resources/Fonts/OFL.txt "$APP/Contents/Resources/Fonts/
 # SwiftTerm is compiled into the app; its MIT license must ship with it.
 mkdir -p "$APP/Contents/Resources/Licenses"
 cp .build/checkouts/SwiftTerm/LICENSE "$APP/Contents/Resources/Licenses/SwiftTerm-LICENSE.txt"
+cp .build/artifacts/sparkle/Sparkle/LICENSE "$APP/Contents/Resources/Licenses/Sparkle-LICENSE.txt"
 cp Resources/Fonts/OFL.txt "$APP/Contents/Resources/Licenses/CourierPrimeCode-OFL.txt"
 
 # Signing.
@@ -67,7 +72,7 @@ if (( DISTRIBUTION )); then
     echo "Create one in Xcode › Settings › Accounts › Manage Certificates… › + › Developer ID Application." >&2
     exit 1
   fi
-  codesign --force --options runtime --timestamp --sign "$IDENTITY" "$APP"
+  TIMESTAMP=(--timestamp)
 else
   # Prefer Developer ID, so local builds share the released app's identity and macOS keeps
   # its permissions when you switch between them; fall back to Apple Development.
@@ -77,8 +82,17 @@ else
     IDENTITY="-"
     echo "warning: no code-signing certificate found; signing ad-hoc (macOS will re-ask for permissions after each build)" >&2
   fi
-  codesign --force --options runtime --sign "$IDENTITY" "$APP"
+  TIMESTAMP=()
 fi
+# Sign inside out: Sparkle's helpers, then the framework, then the app (Sparkle's documented order).
+sign() { codesign --force --options runtime "${TIMESTAMP[@]}" --sign "$IDENTITY" "$@"; }
+SPK="$APP/Contents/Frameworks/Sparkle.framework/Versions/B"
+sign "$SPK/XPCServices/Installer.xpc"
+sign --preserve-metadata=entitlements "$SPK/XPCServices/Downloader.xpc"
+sign "$SPK/Autoupdate"
+sign "$SPK/Updater.app"
+sign "$APP/Contents/Frameworks/Sparkle.framework"
+sign "$APP"
 echo "Built $APP ($(lipo -archs "$APP/Contents/MacOS/AgentCLI"))"
 
 if (( INSTALL )); then

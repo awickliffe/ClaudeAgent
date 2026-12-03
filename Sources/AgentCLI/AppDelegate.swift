@@ -10,6 +10,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NSWindow.allowsAutomaticWindowTabbing = true
         NSApp.mainMenu = buildMenu()
         setUpStatusItem()
+        Updater.shared.start()
         openTab(attachedTo: nil)
         NSApp.activate(ignoringOtherApps: true)
     }
@@ -104,6 +105,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         menu.addItem(withTitle: "Open Current Session", action: #selector(openWindows(_:)), keyEquivalent: "")
         menu.addItem(withTitle: "New Agent Session", action: #selector(newAgentSession(_:)), keyEquivalent: "")
         menu.addItem(withTitle: "About", action: #selector(showAbout(_:)), keyEquivalent: "")
+        menu.addItem(withTitle: "Check for Updates…", action: #selector(Updater.checkForUpdates(_:)), keyEquivalent: "")
+            .representedObject = Updater.shared
         menu.addItem(.separator())
         let sessions = NSMenuItem(title: "", action: nil, keyEquivalent: "")
         sessions.isEnabled = false
@@ -111,7 +114,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         sessionsItem = sessions
         menu.addItem(.separator())
         menu.addItem(withTitle: "Exit Agent CLI", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "")
-        menu.items.forEach { if $0.action != #selector(NSApplication.terminate(_:)) { $0.target = self } }
+        menu.items.forEach {
+            if $0.representedObject is Updater { $0.target = Updater.shared }
+            else if $0.action != #selector(NSApplication.terminate(_:)) { $0.target = self }
+        }
         item.menu = menu
         statusItem = item
     }
@@ -163,6 +169,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         let appMenu = NSMenu()
         appMenu.addItem(withTitle: "About \(appName)", action: #selector(showAbout(_:)), keyEquivalent: "")
+        appMenu.addItem(withTitle: "Check for Updates…", action: #selector(Updater.checkForUpdates(_:)),
+                        keyEquivalent: "").target = Updater.shared
         appMenu.addItem(.separator())
         appMenu.addItem(withTitle: "Settings…", action: #selector(showSettings(_:)), keyEquivalent: ",")
         appMenu.addItem(.separator())

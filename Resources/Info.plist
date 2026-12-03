@@ -46,5 +46,9 @@
 	<string>NSApplication</string>
 	<key>NSRemovableVolumesUsageDescription</key>
 	<string>A Claude session you started wants to use files on a removable drive.</string>
+	<key>SUFeedURL</key>
+	<string>https://raw.githubusercontent.com/orangemacdotcom/AgentCLI/main/appcast.xml</string>
+	<key>SUPublicEDKey</key>
+	<string>/Yv/tfym09g3qiilCKjWnjKQ4R4s28NQ7jLuYacXSDw=</string>
 </dict>
 </plist>

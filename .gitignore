@@ -5,3 +5,6 @@ xcuserdata/
 DerivedData/
 *.xcuserstate
 Config/Local.xcconfig
+
+# Sparkle update-signing key exports (never commit)
+*update-key*.txt

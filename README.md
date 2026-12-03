@@ -34,9 +34,10 @@ Agent CLI wraps the [Claude Code](https://docs.claude.com/en/docs/claude-code) c
 | **Drag and drop** | Drop files, folders or images onto a session to paste their paths, as Terminal.app does. Claude Code attaches dropped images to your message. Images with no file behind them, such as one dragged from a browser, are saved as PNG files first. |
 | **Native tabs and windows** | Standard macOS window tabs. ⌘T opens a new tab and ⌘N a new window; both ask for an agent. |
 | **Background sessions** | The close button hides the window and the Dock icon, and every `claude` process keeps running. |
-| **Menu bar access** | **Open Current Session**, **New Agent Session**, **About**, and **Exit Agent CLI**, plus how many sessions are running. |
+| **Menu bar access** | **Open Current Session**, **New Agent Session**, **About**, **Check for Updates…** and **Exit Agent CLI**, plus how many sessions are running. |
 | **Configurable terminal** | Fonts, themes, colors, opacity, cursor and terminal behavior, applied live to open tabs. |
 | **Account at a glance** | The About panel shows the Claude account you're signed in with. |
+| **Automatic updates** | Agent CLI checks for new versions with [Sparkle](https://sparkle-project.org) and asks before installing one. Updates are signed, and installing one asks first if Claude sessions are running. Use **Agent CLI › Check for Updates…** to check now. |
 
 ### How run options are found
 
@@ -218,15 +219,30 @@ One-time setup:
    ```bash
    xcrun notarytool store-credentials AgentCLI --apple-id <your Apple ID> --team-id <team ID>
    ```
+3. **Update-signing key.** Installed copies only accept updates signed with this key. Its public half is `SUPublicEDKey` in `Resources/Info.plist`; the private half is in your login keychain. To make a key on a new Mac, run `.build/artifacts/sparkle/Sparkle/bin/generate_keys` after a build. To move or back up the existing key, export and import it:
+
+   ```bash
+   .build/artifacts/sparkle/Sparkle/bin/generate_keys -x agentcli-update-key.txt
+   ```
+
+   ```bash
+   .build/artifacts/sparkle/Sparkle/bin/generate_keys -f agentcli-update-key.txt
+   ```
+
+   > [!WARNING]
+   > Keep a backup of this key somewhere safe, and never commit it. If it's lost, installed copies can't update automatically and need one manual download of a release signed with a new key.
 
 Then, for each release:
 
-1. Raise `CFBundleShortVersionString` in `Resources/Info.plist`.
-2. Run the script:
+1. Raise `CFBundleShortVersionString` and `CFBundleVersion` in `Resources/Info.plist`. Automatic updates compare `CFBundleVersion`, so it must go up every release.
+2. Add a `### <version>` section to the release notes in this README. The update window shows it.
+3. Run the script:
 
    ```bash
    ./release.sh
    ```
+
+After publishing the GitHub release, the script signs the zip for Sparkle, adds it to `appcast.xml` and pushes that file. Installed copies read the feed from `https://raw.githubusercontent.com/orangemacdotcom/AgentCLI/main/appcast.xml`.
 
 To notarize without publishing, use `./release.sh --no-publish`.
 
@@ -234,9 +250,11 @@ To notarize without publishing, use `./release.sh --no-publish`.
 
 ```
 AgentCLI.xcodeproj             Xcode project and shared scheme
-Package.swift                  Swift package manifest (SwiftTerm dependency)
+Package.swift                  Swift package manifest (SwiftTerm and Sparkle)
 build.sh                       Builds, signs and optionally installs the app
 release.sh                     Notarizes a universal build and publishes a GitHub release
+appcast.xml                    Update feed read by Sparkle (written by release.sh)
+scripts/update_appcast.py      Adds a release to appcast.xml
 Config/
   Base.xcconfig                Shared Xcode build settings
   Local.xcconfig               Your signing team (not in git)
@@ -260,6 +278,8 @@ Sources/AgentCLI/
   Migration.swift              Carries settings over from the app's former name
   ProcessSupport.swift         Safe argument splitting; helper processes with timeouts
   DroppableTerminalView.swift  Drag-and-drop of files and images into a session
+  FolderChooser.swift          Folder picker shown as a sheet
+  Updater.swift                Automatic updates (Sparkle)
 docs/images/                   Images used in this README
 ```
 
@@ -295,6 +315,9 @@ docs/images/                   Images used in this README
 All releases are on the [Releases page](https://github.com/orangemacdotcom/AgentCLI/releases).
 
 ## Acknowledgements and licenses
+
+**[Sparkle](https://sparkle-project.org)** by the Sparkle Project contributors, MIT License.
+Embedded as `Contents/Frameworks/Sparkle.framework`; its license ships at `Contents/Resources/Licenses/Sparkle-LICENSE.txt`.
 
 **[SwiftTerm](https://github.com/migueldeicaza/SwiftTerm)** by Miguel de Icaza and contributors, © 2019–2026, MIT License.
 Swift Package Manager downloads it at build time. Because it's compiled into the app, its license ships at `Contents/Resources/Licenses/SwiftTerm-LICENSE.txt`.
