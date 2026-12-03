@@ -1,0 +1,135 @@
+import Foundation
+
+/// One choice in the agent picker.
+struct Agent: Identifiable, Hashable {
+    /// Stable id used for selection and to remember the last choice.
+    let id: String
+    /// Value passed to `claude --agent`. `nil` runs plain Claude.
+    let cliName: String?
+    /// Friendly name, e.g. "Moriarty".
+    let displayName: String
+    /// Short role shown in parentheses, e.g. "qa".
+    let role: String?
+    let summary: String
+
+    var label: String {
+        if let role { return "\(displayName) (\(role))" }
+        return displayName
+    }
+
+    static let plainClaude = Agent(
+        id: "__plain__",
+        cliName: nil,
+        displayName: "Claude",
+        role: nil,
+        summary: "A plain Claude Code session with your default settings, no agent."
+    )
+}
+
+/// Reads agents from ~/.claude/agents/*.md (the same files `claude --agent` uses).
+enum AgentCatalog {
+    static var agentsDirectory: URL {
+        FileManager.default.homeDirectoryForCurrentUser
+            .appendingPathComponent(".claude/agents", isDirectory: true)
+    }
+
+    static func load() -> [Agent] {
+        struct Entry { let name: String; let description: String; let fileBase: String }
+
+        let files = (try? FileManager.default.contentsOfDirectory(
+            at: agentsDirectory, includingPropertiesForKeys: nil)) ?? []
+
+        // Dedupe by agent name; prefer the file whose name matches the agent name.
+        var byName: [String: Entry] = [:]
+        for url in files where url.pathExtension.lowercased() == "md" {
+            guard let text = try? String(contentsOf: url, encoding: .utf8),
+                  let fm = frontMatter(text),
+                  let name = fm["name"], !name.isEmpty else { continue }
+            let entry = Entry(name: name,
+                              description: fm["description"] ?? "",
+                              fileBase: url.deletingPathExtension().lastPathComponent)
+            if let existing = byName[name],
+               existing.fileBase.lowercased() == name.lowercased() { continue }
+            byName[name] = entry
+        }
+
+        // "Alias for the qa agent (display name moriarty). <rest>"
+        let aliasPattern = try! NSRegularExpression(
+            pattern: #"^Alias for the ([\w:-]+) agent \(display name ([^)]+)\)\.?\s*(.*)$"#,
+            options: [.dotMatchesLineSeparators])
+
+        var aliasTargets = Set<String>()
+        var agents: [Agent] = []
+        for entry in byName.values {
+            let d = entry.description
+            let range = NSRange(d.startIndex..., in: d)
+            if let m = aliasPattern.firstMatch(in: d, range: range),
+               let target = Range(m.range(at: 1), in: d),
+               let display = Range(m.range(at: 2), in: d),
+               let rest = Range(m.range(at: 3), in: d) {
+                aliasTargets.insert(String(d[target]))
+                agents.append(Agent(id: entry.name,
+                                    cliName: entry.name,
+                                    displayName: capitalized(String(d[display])),
+                                    role: String(d[target]),
+                                    summary: String(d[rest])))
+            } else {
+                agents.append(Agent(id: entry.name,
+                                    cliName: entry.name,
+                                    displayName: capitalized(entry.name),
+                                    role: nil,
+                                    summary: d))
+            }
+        }
+
+        // Base agents that have a named alias (qa -> Moriarty) are shown once, by name.
+        agents.removeAll { $0.role == nil && aliasTargets.contains($0.id) }
+        agents.sort { $0.displayName.localizedCaseInsensitiveCompare($1.displayName) == .orderedAscending }
+        return [Agent.plainClaude] + agents
+    }
+
+    private static func capitalized(_ s: String) -> String {
+        guard let first = s.first else { return s }
+        return first.uppercased() + s.dropFirst()
+    }
+
+    /// Minimal YAML front matter reader: single-line `key: value` pairs.
+    private static func frontMatter(_ text: String) -> [String: String]? {
+        let lines = text.components(separatedBy: .newlines)
+        guard lines.first?.trimmingCharacters(in: .whitespaces) == "---" else { return nil }
+        var result: [String: String] = [:]
+        for line in lines.dropFirst() {
+            if line.trimmingCharacters(in: .whitespaces) == "---" { break }
+            guard let colon = line.firstIndex(of: ":"),
+                  !line.hasPrefix(" "), !line.hasPrefix("\t") else { continue }
+            let key = line[..<colon].trimmingCharacters(in: .whitespaces)
+            var value = line[line.index(after: colon)...].trimmingCharacters(in: .whitespaces)
+            if value.count >= 2,
+               let f = value.first, let l = value.last,
+               (f == "\"" && l == "\"") || (f == "'" && l == "'") {
+                value = String(value.dropFirst().dropLast())
+            }
+            result[key] = value
+        }
+        return result
+    }
+}
+
+enum Prefs {
+    private static let agentKey = "lastAgentID"
+    private static let dirKey = "lastDirectory"
+
+    static var lastAgentID: String? {
+        get { UserDefaults.standard.string(forKey: agentKey) }
+        set { UserDefaults.standard.set(newValue, forKey: agentKey) }
+    }
+
+    static var lastDirectory: String {
+        get {
+            if let d = UserDefaults.standard.string(forKey: dirKey),
+               FileManager.default.fileExists(atPath: d) { return d }
+            return FileManager.default.homeDirectoryForCurrentUser.path
+        }
+        set { UserDefaults.standard.set(newValue, forKey: dirKey) }
+    }
+}
