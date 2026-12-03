@@ -296,6 +296,11 @@ docs/images/                   Images used in this README
 
 ## Release notes
 
+### 1.0.3
+
+- **Automatic updates.** Agent CLI checks for new versions and asks before installing them. Choose **Check for Updates…** in the Agent CLI menu or the menu bar icon to check now.
+- From this version on, updates install from inside the app; there's no need to download them again.
+
 ### 1.0.2
 
 - **New window (⌘N).** File › New Window opens the agent picker in a separate window. ⌘T still opens a tab.
