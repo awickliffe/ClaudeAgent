@@ -1,37 +1,64 @@
+<div align="center">
+
+<img src="docs/images/icon.png" width="128" height="128" alt="Agent CLI app icon">
+
 # Agent CLI
 
-A native macOS app that runs the [Claude Code](https://docs.claude.com/en/docs/claude-code) CLI in tabs, one agent per tab.
+**A native macOS home for your Claude Code agents. One agent per tab, and sessions that keep running after you close the window.**
 
-When the app starts, and each time you open a new tab, it asks which agent to run (for example **Moriarty (qa)**). It then starts `claude --agent <name>` in that tab. Close the window and your sessions keep running in the background. Bring them back from the Agent CLI icon (`</>` with a cursor) in the menu bar.
+![macOS 13+](https://img.shields.io/badge/macOS-13%2B-000000?logo=apple&logoColor=white)
+![Swift 5.9](https://img.shields.io/badge/Swift-5.9-F05138?logo=swift&logoColor=white)
+![Xcode 26](https://img.shields.io/badge/Xcode-26-147EFB?logo=xcode&logoColor=white)
+
+</div>
+
+---
+
+## Overview
+
+Agent CLI wraps the [Claude Code](https://docs.claude.com/en/docs/claude-code) command-line interface in a native macOS app.
+
+- **Pick an agent for every tab.** Each new tab asks which agent to run and how to run it, then starts `claude --agent <name>` in a full terminal.
+- **Sessions outlive the window.** Close the window and your sessions keep working in the background. Bring them back from the menu bar at any time.
 
 ## Features
 
-- **Agent picker:** lists the agents in `~/.claude/agents/*.md`, the same files `claude --agent` reads.
-  Agents described as `Alias for the qa agent (display name moriarty)` are shown by name, e.g. *Moriarty (qa)*. Their base agents are left out so each one appears only once.
-  **Claude** starts a plain session with no agent.
-  Below it, the agents you start most often come first, then the rest A–Z. Restarting a session doesn't count as a new use.
-- **Run options:** after you pick an agent, the app asks how it should run and starts it with that request. For example, Moriarty offers *One issue* (asks for the issue), *All*, *Loop*, *Sync blockers* and *Demo*. **Custom instructions…** and **Just open** are always there too.
-  The options come from the agent's own definition. Claude reads the agent's file (for an alias, also the base file it points to) and your roster notes in `~/.claude/agents/README.txt`. It uses the small Haiku model with no tools and no MCP servers, so nothing can be changed. Each lookup takes a few seconds and costs a fraction of a cent. The result is saved and reused until those files change, so new agents and changed switches are picked up automatically. Agents without a saved result are read in the background when the picker opens. To ask again, use the ↻ button on the options screen.
-- **Tabs:** uses native macOS window tabs. ⌘T or the tab bar's **+** opens a new tab and asks for an agent again.
-- **Closing the window keeps sessions running:** the red close button (or ⌘⇧W) hides the window and the Dock icon. Every `claude` process keeps running.
-- **Menu bar icon:**
-  - **Open Current Session**
-  - **New Agent Session**
-  - **About**
-  - **Exit Agent CLI**, which asks first if sessions are still running.
+| | |
+| --- | --- |
+| **Agent picker** | Lists the agents in `~/.claude/agents`, the same files `claude --agent` reads. Your most-used agents come first, then the rest alphabetically. **Claude** starts a plain session with no agent. |
+| **Run options** | After you choose an agent, Agent CLI offers the ways that agent can start, such as *One issue*, *All*, *Loop* or *Demo*. They're read from the agent's own definition, so new agents need no app changes. **Custom instructions…** and **Just open** are always available. |
+| **Native tabs** | Standard macOS window tabs. ⌘T opens a new tab and asks for an agent. |
+| **Background sessions** | The close button hides the window and the Dock icon, and every `claude` process keeps running. |
+| **Menu bar access** | **Open Current Session**, **New Agent Session**, **About**, and **Exit Agent CLI**, plus how many sessions are running. |
+| **Configurable terminal** | Fonts, themes, colors, opacity, cursor and terminal behavior, applied live to open tabs. |
+| **Account at a glance** | The About panel shows the Claude account you're signed in with. |
 
-  The menu also shows how many sessions are running.
-- **Settings (⌘,):** font, colors, cursor, terminal behavior and session defaults, applied live to open tabs.
-- **About:** shows the Claude account you're signed in with (from `claude auth status`) and your Mac user.
-- Remembers the last agent and folder you picked.
+### How run options are found
+
+When you pick an agent, Agent CLI asks Claude to read:
+
+- the agent's definition file, and for an alias, the base file it points to
+- your roster notes in `~/.claude/agents/README.txt`, if you have them
+
+Claude then lists the distinct ways that agent can start. The lookup is read-only:
+
+- It uses the Haiku model with **no tools and no MCP servers**.
+- Each lookup takes a few seconds and costs a fraction of a cent.
+- Results are cached until the definition files change.
+- Agents with no cached result are read in the background while the picker is open.
+- To read an agent again, click ↻ on the options screen.
+
+Agents whose description has the form `Alias for the qa agent (display name moriarty)` are shown by display name, for example *Moriarty (qa)*. Their base agent is hidden, so each agent appears once.
 
 ## Requirements
 
-- macOS 13 Ventura or later
-- Xcode 26 or later to build (its `actool` compiles the Icon Composer app icon); the app itself runs on macOS 13+
-- The Claude CLI installed and signed in (`claude` on your `PATH` in zsh)
+| | |
+| --- | --- |
+| **To run** | macOS 13 Ventura or later |
+| **To build** | Xcode 26 or later; its `actool` compiles the Icon Composer app icon |
+| **Claude Code** | The `claude` CLI, installed, signed in and on your `PATH` in zsh |
 
-## Build and install
+## Installation
 
 ```bash
 git clone https://github.com/awickliffe/AgentCLI.git
@@ -39,88 +66,80 @@ cd AgentCLI
 ./build.sh --install
 ```
 
-`./build.sh` builds `build/Agent CLI.app`. With `--install` it also copies the app to `~/Applications`.
+This builds `build/Agent CLI.app` and copies it to `~/Applications`. Leave out `--install` to build only.
 
-The build signs the app with your first *Apple Development* or *Developer ID Application* certificate. Set `SIGN_IDENTITY` to choose a different one. A stable signature lets macOS remember the permissions you grant. If no certificate is found, the app is signed ad-hoc, and macOS asks again after every rebuild.
+> [!NOTE]
+> `build.sh` signs the app with your first *Apple Development* or *Developer ID Application* certificate. To use a different one, set `SIGN_IDENTITY`. A stable signature lets macOS remember the permissions you grant. Without a certificate, the app is signed ad hoc, and macOS asks for permissions again after every rebuild.
 
-To work on the code from the command line:
+## Usage
 
-```bash
-swift build
-swift run
-```
+1. Launch **Agent CLI**, choose an agent and a working folder, and click **Next**.
+2. Pick a run option, or choose **Custom instructions…** or **Just open**, and click **Run**.
+3. Press ⌘T for more agents in more tabs.
+4. Close the window when you're done looking. Your sessions keep running in the background.
+5. To return, click the Agent CLI icon in the menu bar and choose **Open Current Session**.
 
-`swift run` starts a bare executable, not an app bundle. It has no menu bar icon and no bundled font. Use Xcode or `./build.sh` to see the real app.
-
-### Working in Xcode
-
-Open `AgentCLI.xcodeproj` and run the **Agent CLI** scheme (⌘R). The project builds the same app bundle as `build.sh`. The bundle includes the icon, the menu bar icon, the bundled font, and the license texts.
-
-- **First open.** Xcode fetches SwiftTerm and asks you to trust its *SwiftTermBuildInfoPlugin*. Click **Trust & Enable**.
-- **Signing.** Shared settings live in `Config/Base.xcconfig`. Put your team in `Config/Local.xcconfig`, which git ignores:
-
-  ```
-  DEVELOPMENT_TEAM = ABCDE12345
-  CODE_SIGN_IDENTITY = Apple Development
-  ```
-
-  Without that file, Xcode signs the app to run locally only, and macOS asks for permissions again after each rebuild.
-- **Command line.** `xcodebuild` needs a flag to skip the plug-in trust prompt:
-
-  ```bash
-  xcodebuild -project AgentCLI.xcodeproj -scheme "Agent CLI" -skipPackagePluginValidation build
-  ```
-
-If you add a source file, add it to the Xcode target. `Package.swift` picks it up on its own.
-
-## Keyboard shortcuts
+### Keyboard shortcuts
 
 | Shortcut | Action |
 | --- | --- |
-| ⌘T | New tab (asks for an agent) |
-| ⌘W | Close tab (ends that session; asks first if Claude is running) |
-| ⌘⇧W | Close window: hides the app, sessions keep running |
-| ⌘R | Restart the session in this tab |
-| ⌘⇧[ / ⌘⇧] | Previous / next tab |
-| ⌘, | Settings |
-| ⌘Q | Quit (asks first if sessions are running) |
+| <kbd>⌘</kbd> <kbd>T</kbd> | New tab (asks for an agent) |
+| <kbd>⌘</kbd> <kbd>W</kbd> | Close tab and end its session (asks first if Claude is running) |
+| <kbd>⌘</kbd> <kbd>⇧</kbd> <kbd>W</kbd> | Close window; sessions keep running |
+| <kbd>⌘</kbd> <kbd>R</kbd> | Restart the session in this tab |
+| <kbd>⌘</kbd> <kbd>⇧</kbd> <kbd>[</kbd> / <kbd>]</kbd> | Previous / next tab |
+| <kbd>⌘</kbd> <kbd>,</kbd> | Settings |
+| <kbd>⌘</kbd> <kbd>Q</kbd> | Quit (asks first if sessions are running) |
 
-In the agent picker, use the arrow keys and Return, or double-click an agent.
+In the agent picker, use the arrow keys and <kbd>Return</kbd>, or double-click an agent.
 
 ## Settings
 
-**Appearance**
-- Font and size. The default is **Courier Prime Code**, bundled with the app; any installed monospaced font also works
+<details>
+<summary><strong>Appearance</strong></summary>
+
+- Font and size. The default is **Courier Prime Code**, bundled with the app. Any installed monospaced font works.
 - Theme presets: Claude Dark, Claude Light, Solarized Dark, Solarized Light, Midnight, Terminal Basic
 - Text, background, cursor and selection colors
-- Background opacity (the window becomes translucent below 100%)
+- Background opacity (below 100%, the window is translucent)
 - Cursor shape (block, underline, bar) and blinking
 
-**Terminal**
+</details>
+
+<details>
+<summary><strong>Terminal</strong></summary>
+
 - Use Option as the Meta key
 - Allow mouse reporting (hold Option to select text anyway)
 - Scrollback length (applies to new and restarted tabs)
 - Show the CLI's task title in the window title
 
-**Sessions**
-- Start new tabs in the last folder you used, or in a fixed folder
-- Extra arguments added to every `claude` command, e.g. `--model opus` (applies to new and restarted sessions)
+</details>
+
+<details>
+<summary><strong>Sessions</strong></summary>
+
+- Start new tabs in the last folder used, or in a fixed folder
+- Extra arguments for every `claude` command, for example `--model opus`
 - Ask before closing a tab while Claude is running
-- Close the tab when Claude exits normally (on by default; after `quit` or `/exit`). If Claude stops with an error, the tab stays open and shows the exit code
-- Ask Claude to work out each agent's run options (on by default), and re-read every agent's options
+- Close the tab when Claude exits normally (on by default). If Claude stops with an error, the tab stays open and shows the exit code.
+- Use Claude to find each agent's run options (on by default), and re-read every agent's options
 - Reset all settings
 
-## Permissions
+</details>
 
-The app asks for nothing when it launches. macOS asks only when something actually uses a protected resource. Usually that's a Claude session working with files in Desktop, Documents, Downloads, a cloud-storage folder, an external or network drive, or your Photos or Music library. The prompt says a Claude session started by you wants the access. The app never checks your saved starting folder until you open a session there.
+## Permissions and privacy
 
-macOS asks for any app that runs the Claude CLI, because the CLI and everything it runs count as this app. To review or change what you've allowed, open **System Settings › Privacy & Security** and look under **Files & Folders** and the related sections.
+Agent CLI asks for nothing when it launches. macOS asks only when a session actually uses a protected location. Examples are Desktop, Documents, Downloads, cloud storage, external drives, Photos or Music. The prompt explains that a Claude session you started wants the access.
 
-**If your home folder is a git repository:** Claude Code runs `git status` when it starts. In a repo at `~`, that looks inside every folder in your home directory (Desktop, Documents, Pictures, Library…), so macOS can ask for several folders as soon as a session starts. To stop that, start sessions in a project folder, or tell git not to list untracked files for that one repo:
+macOS shows these prompts for Agent CLI itself, because the Claude CLI, and everything it runs, counts as part of the app. To review what you've allowed, open **System Settings › Privacy & Security › Files & Folders**.
 
-```bash
-git -C ~ config status.showUntrackedFiles no
-```
+> [!TIP]
+> **Is your home folder a git repository?** Claude Code runs `git status` when it starts. In a repository at `~`, that touches every folder in your home directory, so macOS may ask for several folders at once. Start sessions in a project folder, or turn off untracked-file listing for that one repository:
+>
+> ```bash
+> git -C ~ config status.showUntrackedFiles no
+> ```
 
 ## How it works
 
@@ -130,53 +149,90 @@ Each tab runs:
 /bin/zsh -l -i -c "exec claude [--agent <name>] [extra arguments] ['<first message>']"
 ```
 
-It starts in the chosen folder. Running zsh as an interactive login shell gives the session the same `PATH` and environment as Terminal. Environment variables from a parent Claude Code session (`CLAUDECODE`, `CLAUDE_CODE_*`) are removed so they don't affect the child CLI.
+- **Folder:** the session starts in the folder you chose.
+- **Environment:** an interactive login shell gives the session the same `PATH` and environment as Terminal.
+- **Isolation:** variables from a parent Claude Code session (`CLAUDECODE`, `CLAUDE_CODE_*`) are removed, so they don't leak into the child CLI.
+- **Terminal:** [SwiftTerm](https://github.com/migueldeicaza/SwiftTerm), added with Swift Package Manager.
+- **Font:** the bundled font is registered for this app only. Nothing is installed system-wide.
 
-The terminal is [SwiftTerm](https://github.com/migueldeicaza/SwiftTerm), pulled in with Swift Package Manager.
+## Development
 
-The bundled font is registered for this app only when it launches. Nothing is installed system-wide.
+### Xcode
 
-## Project layout
+Open `AgentCLI.xcodeproj` and run the **Agent CLI** scheme (<kbd>⌘</kbd> <kbd>R</kbd>). It builds the same app bundle as `build.sh`.
+
+1. **Trust the plug-in.** On first open, Xcode fetches SwiftTerm and asks you to trust *SwiftTermBuildInfoPlugin*. Click **Trust & Enable**.
+2. **Set up signing.** Shared settings are in `Config/Base.xcconfig`. Put your own team in `Config/Local.xcconfig`, which git ignores:
+
+   ```
+   DEVELOPMENT_TEAM = ABCDE12345
+   CODE_SIGN_IDENTITY = Apple Development
+   ```
+
+   Without this file, Xcode signs the app to run locally only.
+3. **Add new files to the target.** When you add a source file, add it to the Xcode target. `Package.swift` picks it up on its own.
+
+To build from the command line, add a flag that skips the plug-in trust prompt:
+
+```bash
+xcodebuild -project AgentCLI.xcodeproj -scheme "Agent CLI" -skipPackagePluginValidation build
+```
+
+### Swift Package Manager
+
+```bash
+swift build
+swift run
+```
+
+`swift run` starts a bare executable rather than an app bundle, so it has no menu bar icon or bundled font. To see the real app, use Xcode or `build.sh`.
+
+### Project layout
 
 ```
-Package.swift                  SwiftPM manifest (SwiftTerm dependency)
-build.sh                       Builds and optionally installs the .app bundle
-AgentCLI.xcodeproj             Xcode project (app target, shared scheme)
+AgentCLI.xcodeproj             Xcode project and shared scheme
+Package.swift                  Swift package manifest (SwiftTerm dependency)
+build.sh                       Builds, signs and optionally installs the app
 Config/
-  Base.xcconfig                Xcode build settings
+  Base.xcconfig                Shared Xcode build settings
   Local.xcconfig               Your signing team (not in git)
 Resources/
-  Info.plist                   App bundle metadata
-  AppIcon.icon                 App icon (Icon Composer; compiled by actool)
-  Fonts/                       Courier Prime Code (regular, italic) and its OFL.txt license
+  Info.plist                   Bundle metadata and privacy descriptions
+  AppIcon.icon                 App icon (Icon Composer, compiled by actool)
   MenuIcon.svg                 Menu bar icon source
   MenuIcon.png, @2x            Menu bar template icon, rendered from MenuIcon.svg
+  Fonts/                       Courier Prime Code and its license
 Sources/AgentCLI/
-  main.swift                   App entry point
-  AppDelegate.swift            Menus, menu bar item, tabs, Dock show/hide, quit
+  main.swift                   Entry point
+  AppDelegate.swift            Menus, menu bar item, tabs, Dock visibility, quit
   TabWindowController.swift    One tab: agent picker, then a terminal session
-  AgentPickerView.swift        SwiftUI agent picker
-  AgentCatalog.swift           Reads ~/.claude/agents; remembers last choices
-  Settings.swift               Settings model, persisted in UserDefaults
-  SettingsView.swift           SwiftUI Settings window
+  AgentPickerView.swift        Agent and run-option picker (SwiftUI)
+  AgentCatalog.swift           Reads ~/.claude/agents; usage-based ordering
+  AgentOptions.swift           Finds and caches each agent's run options
+  Settings.swift               Settings model, stored in UserDefaults
+  SettingsView.swift           Settings window (SwiftUI)
   About.swift                  About panel with the signed-in Claude account
-  BundledFonts.swift           Registers the bundled font; font copyright notice
-  Migration.swift              Carries settings over from the old "Claude Agent" app
+  BundledFonts.swift           Registers the bundled font
+  Migration.swift              Carries settings over from the app's former name
+docs/images/                   Images used in this README
 ```
 
 ## Troubleshooting
 
-- **An agent's run options look wrong or are missing one:** click ↻ on the options screen to have Claude read the definition again, or use **Custom instructions…**. The more clearly an agent's file (or `~/.claude/agents/README.txt`) says how to start each mode, the better the options will be.
+| Problem | Solution |
+| --- | --- |
+| `command not found: claude` in a tab | Make sure `claude` is on your `PATH` in an interactive zsh: `zsh -l -i -c 'which claude'` |
+| An agent is missing from the picker | The agent's `.md` file must be in `~/.claude/agents` and have YAML front matter with a `name:` field. |
+| An agent's run options are wrong or incomplete | Click ↻ on the options screen, or use **Custom instructions…**. Clearer start instructions in the agent's file, or in `~/.claude/agents/README.txt`, give better options. |
+| About says "Not signed in" | Run `claude auth login` in a tab. |
+| The window is gone but the app is running | Click the Agent CLI icon in the menu bar and choose **Open Current Session**. |
 
-- **"command not found: claude" in a tab:** make sure `claude` is on your `PATH` in an interactive zsh (`zsh -l -i -c 'which claude'`).
-- **An agent is missing from the picker:** the agent's `.md` file needs YAML front matter with a `name:` field, and it must be in `~/.claude/agents`.
-- **About says "Not signed in":** run `claude auth login` in a tab.
-- **The window is gone but the app is running:** click the Agent CLI icon in the menu bar and choose **Open Current Session**.
+## Acknowledgements and licenses
 
-## Credits and licenses
+**[SwiftTerm](https://github.com/migueldeicaza/SwiftTerm)** by Miguel de Icaza and contributors, © 2019–2026, MIT License.
+Swift Package Manager downloads it at build time. Because it's compiled into the app, its license ships at `Contents/Resources/Licenses/SwiftTerm-LICENSE.txt`.
 
-**Courier Prime Code** is bundled unmodified in `Resources/Fonts`.
-Copyright (c) 2015 Quote-Unquote Apps (http://quoteunquoteapps.com), with Reserved Font Name Courier Prime Code. Designed by Alan Dague-Greene.
-It's licensed under the [SIL Open Font License, Version 1.1](https://openfontlicense.org). The full license is in [`Resources/Fonts/OFL.txt`](Resources/Fonts/OFL.txt) and ships inside the app at `Contents/Resources/Fonts/OFL.txt`. The About box also shows this notice.
+**Courier Prime Code** by Alan Dague-Greene, © 2015 Quote-Unquote Apps (<http://quoteunquoteapps.com>), with Reserved Font Name Courier Prime Code.
+Bundled unmodified under the [SIL Open Font License 1.1](https://openfontlicense.org). The license text is in [`Resources/Fonts/OFL.txt`](Resources/Fonts/OFL.txt) and ships inside the app. The About panel shows the same notice.
 
-**SwiftTerm**, copyright (c) 2019-2026 Miguel de Icaza and contributors, is used under the MIT License. Swift Package Manager downloads it, so it isn't stored in this repository. Because it's compiled into the app, `build.sh` copies its license into the app at `Contents/Resources/Licenses/SwiftTerm-LICENSE.txt`, next to the font's license.
+Claude and Claude Code are products of Anthropic. Agent CLI is an independent project, not affiliated with or endorsed by Anthropic.
