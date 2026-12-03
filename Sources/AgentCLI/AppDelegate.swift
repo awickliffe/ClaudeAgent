@@ -95,7 +95,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let image = NSImage(named: "MenuIcon")
             ?? NSImage(systemSymbolName: "terminal", accessibilityDescription: nil)
         image?.isTemplate = true
-        image?.size = NSSize(width: 22, height: 17)
+        image?.size = NSSize(width: 20, height: 15)
         item.button?.image = image
         item.button?.toolTip = "Agent CLI"
 
