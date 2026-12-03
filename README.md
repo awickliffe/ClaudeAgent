@@ -12,7 +12,7 @@
 [![Latest release](https://img.shields.io/github/v/release/orangemacdotcom/AgentCLI?label=release&color=F26B1D)](https://github.com/orangemacdotcom/AgentCLI/releases/latest)
 
 **[⬇︎ Download Agent CLI for macOS](https://github.com/orangemacdotcom/AgentCLI/releases/latest/download/Agent-CLI.zip)**<br>
-<sub>Universal (Apple silicon and Intel) · macOS 13 or later · Notarized by Apple</sub>
+<sub>Universal (Apple silicon and Intel) · macOS 13 or later · Notarized by Apple · <a href="#release-notes">What's new</a></sub>
 
 </div>
 
@@ -150,6 +150,8 @@ Agent CLI asks for nothing when it launches. macOS asks only when a session actu
 
 macOS shows these prompts for Agent CLI itself, because the Claude CLI, and everything it runs, counts as part of the app. To review what you've allowed, open **System Settings › Privacy & Security › Files & Folders**.
 
+Files you drag onto a session stay where they are; Agent CLI pastes only their paths. Images dropped without a file, and files promised by another app such as Mail or Photos, are saved to a temporary `AgentCLI-Drops` folder that macOS clears over time. Nothing is uploaded until you send the message to Claude.
+
 > [!TIP]
 > **Is your home folder a git repository?** Claude Code runs `git status` when it starts. In a repository at `~`, that touches every folder in your home directory, so macOS may ask for several folders at once. Start sessions in a project folder, or turn off untracked-file listing for that one repository:
 >
@@ -268,7 +270,22 @@ docs/images/                   Images used in this README
 | An agent is missing from the picker | The agent's `.md` file must be in `~/.claude/agents` and have YAML front matter with a `name:` field. |
 | An agent's run options are wrong or incomplete | Click ↻ on the options screen, or use **Custom instructions…**. Clearer start instructions in the agent's file, or in `~/.claude/agents/README.txt`, give better options. |
 | About says "Not signed in" | Run `claude auth login` in a tab. |
+| Dropping a file does nothing | Drop it on the terminal area of a running session, not on the agent picker or a tab that has ended. If macOS asks for access to the file's folder, allow it. |
 | The window is gone but the app is running | Click the Agent CLI icon in the menu bar and choose **Open Current Session**. |
+
+## Release notes
+
+### 1.1
+
+- **Drag and drop.** Drop files, folders or images onto a session to paste their paths, escaped the way Terminal.app does. Claude Code attaches dropped images to your message.
+- **Images without a file.** Images dragged from a browser or a screenshot thumbnail are saved as PNG files first. Files promised by other apps, such as Mail attachments or Photos, are saved the same way.
+- **Stable signing for local builds.** `build.sh` now signs with your Developer ID certificate when you have one, so local builds and published releases share an identity and keep the permissions you've granted.
+
+### 1.0
+
+- First public release: agent picker with run options, native tabs, background sessions, menu bar access, configurable terminal and the account panel. Universal, signed with Developer ID and notarized by Apple.
+
+All releases are on the [Releases page](https://github.com/orangemacdotcom/AgentCLI/releases).
 
 ## Acknowledgements and licenses
 
