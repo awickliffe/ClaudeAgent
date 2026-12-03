@@ -66,7 +66,7 @@ cd AgentCLI
 ./build.sh --install
 ```
 
-This builds `build/Agent CLI.app` and copies it to `~/Applications`. Leave out `--install` to build only.
+This builds `build/Agent CLI.app` and copies it to `~/Applications`. Leave out `--install` to build only, and add `--universal` for an app that runs on both Apple silicon and Intel Macs.
 
 > [!NOTE]
 > `build.sh` signs the app with your first *Apple Development* or *Developer ID Application* certificate. To use a different one, set `SIGN_IDENTITY`. A stable signature lets macOS remember the permissions you grant. Without a certificate, the app is signed ad hoc, and macOS asks for permissions again after every rebuild.
@@ -187,12 +187,37 @@ swift run
 
 `swift run` starts a bare executable rather than an app bundle, so it has no menu bar icon or bundled font. To see the real app, use Xcode or `build.sh`.
 
+### Publishing a release
+
+`release.sh` builds a universal app, signs it with your Developer ID certificate, has Apple notarize it, and publishes it as a GitHub release named after the version in `Resources/Info.plist`.
+
+One-time setup:
+
+1. **Developer ID certificate.** In Xcode, open **Settings › Accounts**, choose your team, click **Manage Certificates…**, then **+** › **Developer ID Application**. This requires a paid Apple Developer Program membership, as the team's Account Holder or Admin.
+2. **Notarization credentials.** Save them in your keychain. The command asks for an [app-specific password](https://account.apple.com):
+
+   ```bash
+   xcrun notarytool store-credentials AgentCLI --apple-id <your Apple ID> --team-id <team ID>
+   ```
+
+Then, for each release:
+
+1. Raise `CFBundleShortVersionString` in `Resources/Info.plist`.
+2. Run the script:
+
+   ```bash
+   ./release.sh
+   ```
+
+To notarize without publishing, use `./release.sh --no-publish`.
+
 ### Project layout
 
 ```
 AgentCLI.xcodeproj             Xcode project and shared scheme
 Package.swift                  Swift package manifest (SwiftTerm dependency)
 build.sh                       Builds, signs and optionally installs the app
+release.sh                     Notarizes a universal build and publishes a GitHub release
 Config/
   Base.xcconfig                Shared Xcode build settings
   Local.xcconfig               Your signing team (not in git)

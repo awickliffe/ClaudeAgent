@@ -1,14 +1,42 @@
 #!/bin/zsh
-# Builds "Agent CLI.app" into ./build. Pass --install to also copy it to ~/Applications.
+# Builds "Agent CLI.app" into ./build.
+#
+#   ./build.sh                 build for this Mac
+#   ./build.sh --install       also copy it to ~/Applications
+#   ./build.sh --universal     build for Apple silicon and Intel
+#   ./build.sh --distribution  universal, signed with Developer ID and timestamped, ready to
+#                              notarize (release.sh uses this)
 set -euo pipefail
 cd "$(dirname "$0")"
 
-swift build -c release
+INSTALL=0 UNIVERSAL=0 DISTRIBUTION=0
+for arg in "$@"; do
+  case "$arg" in
+    --install) INSTALL=1 ;;
+    --universal) UNIVERSAL=1 ;;
+    --distribution) DISTRIBUTION=1 UNIVERSAL=1 ;;
+    *) echo "usage: $0 [--install] [--universal] [--distribution]" >&2; exit 2 ;;
+  esac
+done
 
 APP="build/Agent CLI.app"
+mkdir -p build
+if (( UNIVERSAL )); then
+  # SwiftPM's own multi-arch build trips over SwiftTerm's build plug-in, so build each
+  # architecture on its own and merge them with lipo.
+  swift build -c release --triple arm64-apple-macosx13.0
+  swift build -c release --triple x86_64-apple-macosx13.0
+  BINARY="build/AgentCLI-universal"
+  lipo -create -output "$BINARY" \
+    .build/arm64-apple-macosx/release/AgentCLI .build/x86_64-apple-macosx/release/AgentCLI
+else
+  swift build -c release
+  BINARY="$(swift build -c release --show-bin-path)/AgentCLI"
+fi
+
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
-cp .build/release/AgentCLI "$APP/Contents/MacOS/AgentCLI"
+cp "$BINARY" "$APP/Contents/MacOS/AgentCLI"
 cp Resources/Info.plist "$APP/Contents/Info.plist"
 cp Resources/MenuIcon.png Resources/MenuIcon@2x.png "$APP/Contents/Resources/"
 # App icon: compile the Icon Composer file into Assets.car (Liquid Glass on macOS 26,
@@ -23,19 +51,34 @@ cp Resources/Fonts/*.ttf Resources/Fonts/OFL.txt "$APP/Contents/Resources/Fonts/
 mkdir -p "$APP/Contents/Resources/Licenses"
 cp .build/checkouts/SwiftTerm/LICENSE "$APP/Contents/Resources/Licenses/SwiftTerm-LICENSE.txt"
 cp Resources/Fonts/OFL.txt "$APP/Contents/Resources/Licenses/CourierPrimeCode-OFL.txt"
-# Sign with a stable identity so macOS keeps the permissions you've granted across rebuilds.
-# Ad-hoc signing ("-") changes the app's identity on every build, so macOS asks again each time.
-# Override with SIGN_IDENTITY="<name or SHA-1>"; falls back to ad-hoc if no certificate is found.
-IDENTITY="${SIGN_IDENTITY:-$(security find-identity -v -p codesigning 2>/dev/null \
-  | awk '/"(Apple Development|Developer ID Application):/ {print $2; exit}')}"
-if [[ -z "$IDENTITY" ]]; then
-  IDENTITY="-"
-  echo "warning: no code-signing certificate found; signing ad-hoc (macOS will re-ask for permissions after each build)" >&2
-fi
-codesign --force --sign "$IDENTITY" "$APP"
-echo "Built $APP"
 
-if [[ "${1:-}" == "--install" ]]; then
+# Signing.
+# - Everyday builds use a stable identity so macOS keeps the permissions you've granted across
+#   rebuilds. Ad-hoc signing ("-") changes the app's identity on every build, so macOS asks again.
+# - Distribution builds need a Developer ID Application certificate and a secure timestamp.
+# - Both use the hardened runtime, which notarization requires.
+# Override with SIGN_IDENTITY="<name or SHA-1>".
+identities="$(security find-identity -v -p codesigning 2>/dev/null)"
+if (( DISTRIBUTION )); then
+  IDENTITY="${SIGN_IDENTITY:-$(print -r -- "$identities" | awk '/"Developer ID Application:/ {print $2; exit}')}"
+  if [[ -z "$IDENTITY" ]]; then
+    echo "error: no Developer ID Application certificate found." >&2
+    echo "Create one in Xcode › Settings › Accounts › Manage Certificates… › + › Developer ID Application." >&2
+    exit 1
+  fi
+  codesign --force --options runtime --timestamp --sign "$IDENTITY" "$APP"
+else
+  IDENTITY="${SIGN_IDENTITY:-$(print -r -- "$identities" \
+    | awk '/"(Apple Development|Developer ID Application):/ {print $2; exit}')}"
+  if [[ -z "$IDENTITY" ]]; then
+    IDENTITY="-"
+    echo "warning: no code-signing certificate found; signing ad-hoc (macOS will re-ask for permissions after each build)" >&2
+  fi
+  codesign --force --options runtime --sign "$IDENTITY" "$APP"
+fi
+echo "Built $APP ($(lipo -archs "$APP/Contents/MacOS/AgentCLI"))"
+
+if (( INSTALL )); then
   mkdir -p "$HOME/Applications"
   rm -rf "$HOME/Applications/Agent CLI.app"
   ditto "$APP" "$HOME/Applications/Agent CLI.app"
