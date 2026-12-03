@@ -29,6 +29,7 @@ final class AppSettings: ObservableObject {
     @Published var defaultFolder: String { didSet { d.set(defaultFolder, forKey: "defaultFolder") } }
     @Published var extraArguments: String { didSet { d.set(extraArguments, forKey: "extraArguments") } }
     @Published var confirmClose: Bool { didSet { d.set(confirmClose, forKey: "confirmClose") } }
+    @Published var closeTabOnExit: Bool { didSet { d.set(closeTabOnExit, forKey: "closeTabOnExit") } }
 
     enum CursorShape: String, CaseIterable, Identifiable {
         case block, underline, bar
@@ -55,13 +56,13 @@ final class AppSettings: ObservableObject {
 
     private init() {
         d.register(defaults: [
-            "fontName": Self.systemFontName, "fontSize": 13.0,
+            "fontName": BundledFonts.defaultFontName, "fontSize": 13.0,
             "foreground": "#E6E6E6", "background": "#1C1C1F", "backgroundOpacity": 1.0,
             "cursorColor": "#D97857", "selectionColor": "#3A5A7A",
             "cursorShape": CursorShape.block.rawValue, "cursorBlink": false, "showCLITitle": true,
             "optionAsMeta": true, "mouseReporting": true, "scrollback": 10_000,
             "useLastFolder": true, "defaultFolder": FileManager.default.homeDirectoryForCurrentUser.path,
-            "extraArguments": "", "confirmClose": true,
+            "extraArguments": "", "confirmClose": true, "closeTabOnExit": true,
         ])
         fontName = d.string(forKey: "fontName")!
         fontSize = d.double(forKey: "fontSize")
@@ -80,6 +81,7 @@ final class AppSettings: ObservableObject {
         defaultFolder = d.string(forKey: "defaultFolder")!
         extraArguments = d.string(forKey: "extraArguments")!
         confirmClose = d.bool(forKey: "confirmClose")
+        closeTabOnExit = d.bool(forKey: "closeTabOnExit")
     }
 
     func apply(theme: Theme) {
@@ -103,12 +105,13 @@ final class AppSettings: ObservableObject {
         scrollback = fresh.scrollback; useLastFolder = fresh.useLastFolder
         defaultFolder = fresh.defaultFolder; extraArguments = fresh.extraArguments
         confirmClose = fresh.confirmClose
+        closeTabOnExit = fresh.closeTabOnExit
     }
 
     private static let keys: Set<String> = [
         "fontName", "fontSize", "foreground", "background", "backgroundOpacity", "cursorColor",
         "selectionColor", "cursorShape", "cursorBlink", "showCLITitle", "optionAsMeta",
-        "mouseReporting", "scrollback", "useLastFolder", "defaultFolder", "extraArguments", "confirmClose",
+        "mouseReporting", "scrollback", "useLastFolder", "defaultFolder", "extraArguments", "confirmClose", "closeTabOnExit",
     ]
     private static func makeFresh() -> AppSettings { AppSettings() }
 

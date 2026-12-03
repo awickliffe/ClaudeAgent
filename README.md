@@ -65,7 +65,7 @@ In the agent picker, use the arrow keys and Return, or double-click an agent.
 ## Settings
 
 **Appearance**
-- Font (any installed monospaced font) and size
+- Font and size. The default is **Courier Prime Code**, bundled with the app; any installed monospaced font also works
 - Theme presets: Claude Dark, Claude Light, Solarized Dark, Solarized Light, Midnight, Terminal Basic
 - Text, background, cursor and selection colors
 - Background opacity (the window becomes translucent below 100%)
@@ -81,6 +81,7 @@ In the agent picker, use the arrow keys and Return, or double-click an agent.
 - Start new tabs in the last folder you used, or in a fixed folder
 - Extra arguments added to every `claude` command, e.g. `--model opus` (applies to new and restarted sessions)
 - Ask before closing a tab while Claude is running
+- Close the tab when Claude exits normally (on by default; after `quit` or `/exit`). If Claude stops with an error, the tab stays open so you can read it
 - Reset all settings
 
 ## Permissions
@@ -107,6 +108,8 @@ It starts in the chosen folder. Running zsh as an interactive login shell gives 
 
 The terminal is [SwiftTerm](https://github.com/migueldeicaza/SwiftTerm), pulled in with Swift Package Manager.
 
+The bundled font is registered for this app only when it launches. Nothing is installed system-wide.
+
 ## Project layout
 
 ```
@@ -115,6 +118,7 @@ build.sh                       Builds and optionally installs the .app bundle
 Resources/
   Info.plist                   App bundle metadata
   AppIcon.icns                 App icon
+  Fonts/                       Courier Prime Code (regular, italic) and its OFL.txt license
   MenuIcon.png, @2x            Menu bar template icon
 Sources/ClaudeAgent/
   main.swift                   App entry point
@@ -125,6 +129,7 @@ Sources/ClaudeAgent/
   Settings.swift               Settings model, persisted in UserDefaults
   SettingsView.swift           SwiftUI Settings window
   About.swift                  About panel with the signed-in Claude account
+  BundledFonts.swift           Registers the bundled font; font copyright notice
 ```
 
 ## Troubleshooting
@@ -133,3 +138,11 @@ Sources/ClaudeAgent/
 - **An agent is missing from the picker:** the agent's `.md` file needs YAML front matter with a `name:` field, and it must be in `~/.claude/agents`.
 - **About says "Not signed in":** run `claude auth login` in a tab.
 - **The window is gone but the app is running:** click the robot in the menu bar and choose **Open Current Session**.
+
+## Credits and licenses
+
+**Courier Prime Code** is bundled unmodified in `Resources/Fonts`.
+Copyright (c) 2015 Quote-Unquote Apps (http://quoteunquoteapps.com), with Reserved Font Name Courier Prime Code. Designed by Alan Dague-Greene.
+It's licensed under the [SIL Open Font License, Version 1.1](https://openfontlicense.org). The full license is in [`Resources/Fonts/OFL.txt`](Resources/Fonts/OFL.txt) and ships inside the app at `Contents/Resources/Fonts/OFL.txt`. The About box also shows this notice.
+
+**SwiftTerm**, copyright (c) 2019-2026 Miguel de Icaza and contributors, is used under the MIT License. Swift Package Manager downloads it, so it isn't stored in this repository. Because it's compiled into the app, `build.sh` copies its license into the app at `Contents/Resources/Licenses/SwiftTerm-LICENSE.txt`, next to the font's license.

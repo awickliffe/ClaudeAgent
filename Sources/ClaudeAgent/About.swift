@@ -96,6 +96,9 @@ enum AboutPanel {
             s.append(NSAttributedString(string: "Run `claude auth login` in a tab to sign in.\n", attributes: detail))
         }
         s.append(NSAttributedString(string: "\nMac user: \(NSFullUserName()) (\(NSUserName()))", attributes: label))
+        let small: [NSAttributedString.Key: Any] = [
+            .font: NSFont.systemFont(ofSize: 10), .foregroundColor: NSColor.tertiaryLabelColor, .paragraphStyle: center]
+        s.append(NSAttributedString(string: "\n\n" + BundledFonts.notice, attributes: small))
         return s
     }
 }

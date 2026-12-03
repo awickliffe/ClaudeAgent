@@ -6,6 +6,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var sessionsItem: NSMenuItem?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        BundledFonts.register()
         NSWindow.allowsAutomaticWindowTabbing = true
         NSApp.mainMenu = buildMenu()
         setUpStatusItem()

@@ -110,6 +110,7 @@ private struct AppearancePane: View {
 
     private func displayName(_ name: String) -> String {
         if name == AppSettings.systemFontName { return "SF Mono (System)" }
+        if name == BundledFonts.defaultFontName { return "\(BundledFonts.displayName) (Default)" }
         return NSFont(name: name, size: 12)?.displayName ?? name
     }
 }
@@ -191,6 +192,9 @@ private struct SessionsPane: View {
                 Text("Added to every `claude` command when a tab starts. Applies to new and restarted sessions.")
                     .font(.caption).foregroundStyle(.secondary)
                 Toggle("Ask before closing a tab while Claude is running", isOn: $settings.confirmClose)
+                Toggle("Close the tab when Claude exits normally", isOn: $settings.closeTabOnExit)
+                Text("For example after you type quit or /exit. If Claude stops with an error, the tab stays open so you can read it.")
+                    .font(.caption).foregroundStyle(.secondary)
             }
             Section {
                 HStack {

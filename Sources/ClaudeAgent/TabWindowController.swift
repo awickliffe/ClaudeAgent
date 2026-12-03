@@ -12,6 +12,8 @@ final class TabWindowController: NSWindowController, NSWindowDelegate, LocalProc
     private var directory: String?
     private var cliTitle = ""
     private(set) var isRunning = false
+    /// True when the app itself ended the session (tab closed, restart, quit).
+    private var endedByApp = false
     private var settingsObserver: AnyCancellable?
 
     var sessionLabel: String { agent?.label ?? "New Tab" }
@@ -76,6 +78,7 @@ final class TabWindowController: NSWindowController, NSWindowDelegate, LocalProc
         self.agent = agent
         self.directory = directory
         cliTitle = ""
+        endedByApp = false
 
         let tv = LocalProcessTerminalView(frame: window.contentLayoutRect, font: AppSettings.shared.font,
                                           options: AppSettings.shared.terminalOptions)
@@ -116,7 +119,7 @@ final class TabWindowController: NSWindowController, NSWindowDelegate, LocalProc
     }
 
     func terminateSession() {
-        if isRunning { terminal?.terminate() }
+        if isRunning { endedByApp = true; terminal?.terminate() }
         isRunning = false
     }
 
@@ -168,9 +171,16 @@ final class TabWindowController: NSWindowController, NSWindowDelegate, LocalProc
     func processTerminated(source: TerminalView, exitCode: Int32?) {
         DispatchQueue.main.async {
             guard source === self.terminal else { return }
+            let endedByApp = self.endedByApp
             self.isRunning = false
             self.cliTitle = ""
             self.updateTitle()
+            // Claude exited on its own and cleanly (quit, exit, /exit): close the tab.
+            // Errors and crashes keep the tab open so the output stays readable.
+            if !endedByApp, exitCode == 0, AppSettings.shared.closeTabOnExit {
+                self.window?.close()
+                return
+            }
             let msg = "\r\n\u{1b}[2m[Session ended — ⌘R to restart, ⌘W to close this tab]\u{1b}[0m\r\n"
             self.terminal?.feed(text: msg)
         }
