@@ -10,13 +10,19 @@ final class TabWindowController: NSWindowController, NSWindowDelegate, LocalProc
     private var terminal: LocalProcessTerminalView?
     private var agent: Agent?
     private var directory: String?
+    /// First message the session started with, and the run option's short name.
+    private var prompt: String?
+    private var runLabel: String?
     private var cliTitle = ""
     private(set) var isRunning = false
     /// True when the app itself ended the session (tab closed, restart, quit).
     private var endedByApp = false
     private var settingsObserver: AnyCancellable?
 
-    var sessionLabel: String { agent?.label ?? "New Tab" }
+    var sessionLabel: String {
+        guard let agent else { return "New Tab" }
+        return runLabel.map { "\(agent.label) · \($0)" } ?? agent.label
+    }
 
     init() {
         let window = NSWindow(
@@ -51,7 +57,10 @@ final class TabWindowController: NSWindowController, NSWindowDelegate, LocalProc
             agents: AgentCatalog.load(),
             initialSelection: Prefs.lastAgentID,
             initialDirectory: AppSettings.shared.startFolder,
-            onOpen: { [weak self] agent, dir in self?.start(agent: agent, directory: dir, fromPicker: true) },
+            onOpen: { [weak self] choice in
+                self?.start(agent: choice.agent, directory: choice.directory,
+                            prompt: choice.prompt, runLabel: choice.runLabel, fromPicker: true)
+            },
             onCancel: { [weak self] in self?.window?.close() })
         window?.contentView = NSHostingView(rootView: picker)
         window?.title = "Choose an Agent"
@@ -60,7 +69,8 @@ final class TabWindowController: NSWindowController, NSWindowDelegate, LocalProc
 
     // MARK: Session
 
-    private func start(agent: Agent, directory: String, fromPicker: Bool = false) {
+    private func start(agent: Agent, directory: String, prompt: String? = nil, runLabel: String? = nil,
+                       fromPicker: Bool = false) {
         guard let window else { return }
         // First real use of the folder: if it's protected, this is when macOS asks.
         var isDir: ObjCBool = false
@@ -77,6 +87,8 @@ final class TabWindowController: NSWindowController, NSWindowDelegate, LocalProc
         Prefs.lastDirectory = directory
         self.agent = agent
         self.directory = directory
+        self.prompt = prompt
+        self.runLabel = runLabel
         cliTitle = ""
         endedByApp = false
 
@@ -92,6 +104,8 @@ final class TabWindowController: NSWindowController, NSWindowDelegate, LocalProc
         if let name = agent.cliName { command += " --agent \(shellQuote(name))" }
         let extra = AppSettings.shared.extraArguments.trimmingCharacters(in: .whitespacesAndNewlines)
         if !extra.isEmpty { command += " " + extra }
+        // The first message makes the agent start working right away (e.g. "all", "/loop qa loop").
+        if let prompt, !prompt.isEmpty { command += " " + shellQuote(prompt) }
 
         // Interactive login zsh so PATH matches Terminal (claude lives in ~/.local/bin via .zshrc).
         tv.startProcess(executable: "/bin/zsh",
@@ -107,7 +121,7 @@ final class TabWindowController: NSWindowController, NSWindowDelegate, LocalProc
         guard let agent, let directory else { return }
         if isRunning { terminal?.terminate() }
         isRunning = false
-        start(agent: agent, directory: directory)
+        start(agent: agent, directory: directory, prompt: prompt, runLabel: runLabel)  // same run again
     }
 
     @objc func hideAllWindows(_ sender: Any?) {
@@ -175,13 +189,16 @@ final class TabWindowController: NSWindowController, NSWindowDelegate, LocalProc
             self.isRunning = false
             self.cliTitle = ""
             self.updateTitle()
-            // Claude exited on its own and cleanly (quit, exit, /exit): close the tab.
-            // Errors and crashes keep the tab open so the output stays readable.
-            if !endedByApp, exitCode == 0, AppSettings.shared.closeTabOnExit {
+            // Claude ended on its own (quit, exit, /exit): close the tab. That is a clean exit (0)
+            // or an end by signal (nil; SwiftTerm can't report which signal). Error exits (1+) keep
+            // the tab open so the output stays readable. Sessions the app ended are excluded above.
+            let normalEnd = exitCode == nil || exitCode == 0
+            if !endedByApp, normalEnd, AppSettings.shared.closeTabOnExit {
                 self.window?.close()
                 return
             }
-            let msg = "\r\n\u{1b}[2m[Session ended — ⌘R to restart, ⌘W to close this tab]\u{1b}[0m\r\n"
+            let how = exitCode.map { "exit code \($0)" } ?? "stopped by a signal"
+            let msg = "\r\n\u{1b}[2m[Session ended (\(how)) — ⌘R to restart, ⌘W to close this tab]\u{1b}[0m\r\n"
             self.terminal?.feed(text: msg)
         }
     }

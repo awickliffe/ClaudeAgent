@@ -10,6 +10,8 @@ When the app starts, and each time you open a new tab, it asks which agent to ru
   Agents described as `Alias for the qa agent (display name moriarty)` are shown by name, e.g. *Moriarty (qa)*. Their base agents are left out so each one appears only once.
   **Claude** starts a plain session with no agent.
   Below it, the agents you start most often come first, then the rest A–Z. Restarting a session doesn't count as a new use.
+- **Run options:** after you pick an agent, the app asks how it should run and starts it with that request. For example, Moriarty offers *One issue* (asks for the issue), *All*, *Loop*, *Sync blockers* and *Demo*. **Custom instructions…** and **Just open** are always there too.
+  The options come from the agent's own definition. Claude reads the agent's file (for an alias, also the base file it points to) and your roster notes in `~/.claude/agents/README.txt`. It uses the small Haiku model with no tools and no MCP servers, so nothing can be changed. Each lookup takes a few seconds and costs a fraction of a cent. The result is saved and reused until those files change, so new agents and changed switches are picked up automatically. Agents without a saved result are read in the background when the picker opens. To ask again, use the ↻ button on the options screen.
 - **Tabs:** uses native macOS window tabs. ⌘T or the tab bar's **+** opens a new tab and asks for an agent again.
 - **Closing the window keeps sessions running:** the red close button (or ⌘⇧W) hides the window and the Dock icon. Every `claude` process keeps running.
 - **Menu bar icon:**
@@ -81,7 +83,8 @@ In the agent picker, use the arrow keys and Return, or double-click an agent.
 - Start new tabs in the last folder you used, or in a fixed folder
 - Extra arguments added to every `claude` command, e.g. `--model opus` (applies to new and restarted sessions)
 - Ask before closing a tab while Claude is running
-- Close the tab when Claude exits normally (on by default; after `quit` or `/exit`). If Claude stops with an error, the tab stays open so you can read it
+- Close the tab when Claude exits normally (on by default; after `quit` or `/exit`). If Claude stops with an error, the tab stays open and shows the exit code
+- Ask Claude to work out each agent's run options (on by default), and re-read every agent's options
 - Reset all settings
 
 ## Permissions
@@ -101,7 +104,7 @@ git -C ~ config status.showUntrackedFiles no
 Each tab runs:
 
 ```
-/bin/zsh -l -i -c "exec claude [--agent <name>] [extra arguments]"
+/bin/zsh -l -i -c "exec claude [--agent <name>] [extra arguments] ['<first message>']"
 ```
 
 It starts in the chosen folder. Running zsh as an interactive login shell gives the session the same `PATH` and environment as Terminal. Environment variables from a parent Claude Code session (`CLAUDECODE`, `CLAUDE_CODE_*`) are removed so they don't affect the child CLI.
@@ -133,6 +136,8 @@ Sources/ClaudeAgent/
 ```
 
 ## Troubleshooting
+
+- **An agent's run options look wrong or are missing one:** click ↻ on the options screen to have Claude read the definition again, or use **Custom instructions…**. The more clearly an agent's file (or `~/.claude/agents/README.txt`) says how to start each mode, the better the options will be.
 
 - **"command not found: claude" in a tab:** make sure `claude` is on your `PATH` in an interactive zsh (`zsh -l -i -c 'which claude'`).
 - **An agent is missing from the picker:** the agent's `.md` file needs YAML front matter with a `name:` field, and it must be in `~/.claude/agents`.

@@ -11,6 +11,9 @@ struct Agent: Identifiable, Hashable {
     /// Short role shown in parentheses, e.g. "qa".
     let role: String?
     let summary: String
+    /// The agent's definition file, and for an alias the base agent's file it points to.
+    var fileURL: URL? = nil
+    var baseFileURL: URL? = nil
 
     var label: String {
         if let role { return "\(displayName) (\(role))" }
@@ -34,7 +37,7 @@ enum AgentCatalog {
     }
 
     static func load() -> [Agent] {
-        struct Entry { let name: String; let description: String; let fileBase: String }
+        struct Entry { let name: String; let description: String; let fileBase: String; let url: URL }
 
         let files = (try? FileManager.default.contentsOfDirectory(
             at: agentsDirectory, includingPropertiesForKeys: nil)) ?? []
@@ -47,7 +50,8 @@ enum AgentCatalog {
                   let name = fm["name"], !name.isEmpty else { continue }
             let entry = Entry(name: name,
                               description: fm["description"] ?? "",
-                              fileBase: url.deletingPathExtension().lastPathComponent)
+                              fileBase: url.deletingPathExtension().lastPathComponent,
+                              url: url)
             if let existing = byName[name],
                existing.fileBase.lowercased() == name.lowercased() { continue }
             byName[name] = entry
@@ -72,13 +76,16 @@ enum AgentCatalog {
                                     cliName: entry.name,
                                     displayName: capitalized(String(d[display])),
                                     role: String(d[target]),
-                                    summary: String(d[rest])))
+                                    summary: String(d[rest]),
+                                    fileURL: entry.url,
+                                    baseFileURL: byName[String(d[target])]?.url))
             } else {
                 agents.append(Agent(id: entry.name,
                                     cliName: entry.name,
                                     displayName: capitalized(entry.name),
                                     role: nil,
-                                    summary: d))
+                                    summary: d,
+                                    fileURL: entry.url))
             }
         }
 

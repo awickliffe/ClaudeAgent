@@ -30,6 +30,7 @@ final class AppSettings: ObservableObject {
     @Published var extraArguments: String { didSet { d.set(extraArguments, forKey: "extraArguments") } }
     @Published var confirmClose: Bool { didSet { d.set(confirmClose, forKey: "confirmClose") } }
     @Published var closeTabOnExit: Bool { didSet { d.set(closeTabOnExit, forKey: "closeTabOnExit") } }
+    @Published var useClaudeForRunOptions: Bool { didSet { d.set(useClaudeForRunOptions, forKey: "useClaudeForRunOptions") } }
 
     enum CursorShape: String, CaseIterable, Identifiable {
         case block, underline, bar
@@ -62,7 +63,7 @@ final class AppSettings: ObservableObject {
             "cursorShape": CursorShape.block.rawValue, "cursorBlink": false, "showCLITitle": true,
             "optionAsMeta": true, "mouseReporting": true, "scrollback": 10_000,
             "useLastFolder": true, "defaultFolder": FileManager.default.homeDirectoryForCurrentUser.path,
-            "extraArguments": "", "confirmClose": true, "closeTabOnExit": true,
+            "extraArguments": "", "confirmClose": true, "closeTabOnExit": true, "useClaudeForRunOptions": true,
         ])
         fontName = d.string(forKey: "fontName")!
         fontSize = d.double(forKey: "fontSize")
@@ -82,6 +83,7 @@ final class AppSettings: ObservableObject {
         extraArguments = d.string(forKey: "extraArguments")!
         confirmClose = d.bool(forKey: "confirmClose")
         closeTabOnExit = d.bool(forKey: "closeTabOnExit")
+        useClaudeForRunOptions = d.bool(forKey: "useClaudeForRunOptions")
     }
 
     func apply(theme: Theme) {
@@ -106,12 +108,13 @@ final class AppSettings: ObservableObject {
         defaultFolder = fresh.defaultFolder; extraArguments = fresh.extraArguments
         confirmClose = fresh.confirmClose
         closeTabOnExit = fresh.closeTabOnExit
+        useClaudeForRunOptions = fresh.useClaudeForRunOptions
     }
 
     private static let keys: Set<String> = [
         "fontName", "fontSize", "foreground", "background", "backgroundOpacity", "cursorColor",
         "selectionColor", "cursorShape", "cursorBlink", "showCLITitle", "optionAsMeta",
-        "mouseReporting", "scrollback", "useLastFolder", "defaultFolder", "extraArguments", "confirmClose", "closeTabOnExit",
+        "mouseReporting", "scrollback", "useLastFolder", "defaultFolder", "extraArguments", "confirmClose", "closeTabOnExit", "useClaudeForRunOptions",
     ]
     private static func makeFresh() -> AppSettings { AppSettings() }
 

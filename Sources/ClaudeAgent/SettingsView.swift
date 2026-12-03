@@ -196,6 +196,16 @@ private struct SessionsPane: View {
                 Text("For example after you type quit or /exit. If Claude stops with an error, the tab stays open so you can read it.")
                     .font(.caption).foregroundStyle(.secondary)
             }
+            Section("Agent run options") {
+                Toggle("Ask Claude to work out each agent's run options", isOn: $settings.useClaudeForRunOptions)
+                Text("After you pick an agent, the app offers the ways its definition says it can run (for example one issue, all, or loop). Claude reads the definition once with the small Haiku model, with no tools, and the result is reused until the agent's files change.")
+                    .font(.caption).foregroundStyle(.secondary)
+                HStack {
+                    Spacer()
+                    Button("Re-read All Agents' Options") { AgentOptionsStore.shared.clearCache() }
+                        .disabled(!settings.useClaudeForRunOptions)
+                }
+            }
             Section {
                 HStack {
                     Spacer()
