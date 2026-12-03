@@ -91,11 +91,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     // MARK: Menu bar icon
 
     private func setUpStatusItem() {
-        let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
+        let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         let image = NSImage(named: "MenuIcon")
             ?? NSImage(systemSymbolName: "terminal", accessibilityDescription: nil)
         image?.isTemplate = true
-        image?.size = NSSize(width: 18, height: 18)
+        image?.size = NSSize(width: 22, height: 17)
         item.button?.image = image
         item.button?.toolTip = "Agent CLI"
 

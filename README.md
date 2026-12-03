@@ -2,7 +2,7 @@
 
 A native macOS app that runs the [Claude Code](https://docs.claude.com/en/docs/claude-code) CLI in tabs, one agent per tab.
 
-When the app starts, and each time you open a new tab, it asks which agent to run (for example **Moriarty (qa)**). It then starts `claude --agent <name>` in that tab. Close the window and your sessions keep running in the background. Bring them back from the robot icon in the menu bar.
+When the app starts, and each time you open a new tab, it asks which agent to run (for example **Moriarty (qa)**). It then starts `claude --agent <name>` in that tab. Close the window and your sessions keep running in the background. Bring them back from the Agent CLI icon (`</>` with a cursor) in the menu bar.
 
 ## Features
 
@@ -149,7 +149,8 @@ Resources/
   Info.plist                   App bundle metadata
   AppIcon.icon                 App icon (Icon Composer; compiled by actool)
   Fonts/                       Courier Prime Code (regular, italic) and its OFL.txt license
-  MenuIcon.png, @2x            Menu bar template icon
+  MenuIcon.svg                 Menu bar icon source
+  MenuIcon.png, @2x            Menu bar template icon, rendered from MenuIcon.svg
 Sources/AgentCLI/
   main.swift                   App entry point
   AppDelegate.swift            Menus, menu bar item, tabs, Dock show/hide, quit
@@ -170,7 +171,7 @@ Sources/AgentCLI/
 - **"command not found: claude" in a tab:** make sure `claude` is on your `PATH` in an interactive zsh (`zsh -l -i -c 'which claude'`).
 - **An agent is missing from the picker:** the agent's `.md` file needs YAML front matter with a `name:` field, and it must be in `~/.claude/agents`.
 - **About says "Not signed in":** run `claude auth login` in a tab.
-- **The window is gone but the app is running:** click the robot in the menu bar and choose **Open Current Session**.
+- **The window is gone but the app is running:** click the Agent CLI icon in the menu bar and choose **Open Current Session**.
 
 ## Credits and licenses
 
