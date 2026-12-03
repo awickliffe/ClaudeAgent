@@ -17,7 +17,7 @@
 		CA0000000000000000000010 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA000000000000000000000F /* SettingsView.swift */; };
 		CA0000000000000000000012 /* TabWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA0000000000000000000011 /* TabWindowController.swift */; };
 		CA0000000000000000000014 /* main.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA0000000000000000000013 /* main.swift */; };
-		CA0000000000000000000016 /* AppIcon.icns in Resources */ = {isa = PBXBuildFile; fileRef = CA0000000000000000000015 /* AppIcon.icns */; };
+		CA0000000000000000000016 /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = CA0000000000000000000015 /* AppIcon.icon */; };
 		CA0000000000000000000018 /* MenuIcon.png in Resources */ = {isa = PBXBuildFile; fileRef = CA0000000000000000000017 /* MenuIcon.png */; };
 		CA000000000000000000001A /* MenuIcon@2x.png in Resources */ = {isa = PBXBuildFile; fileRef = CA0000000000000000000019 /* MenuIcon@2x.png */; };
 		CA000000000000000000001C /* Fonts in Resources */ = {isa = PBXBuildFile; fileRef = CA000000000000000000001B /* Fonts */; };
@@ -36,7 +36,7 @@
 		CA000000000000000000000F /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		CA0000000000000000000011 /* TabWindowController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TabWindowController.swift; sourceTree = "<group>"; };
 		CA0000000000000000000013 /* main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = main.swift; sourceTree = "<group>"; };
-		CA0000000000000000000015 /* AppIcon.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = AppIcon.icns; sourceTree = "<group>"; };
+		CA0000000000000000000015 /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; path = AppIcon.icon; sourceTree = "<group>"; };
 		CA0000000000000000000017 /* MenuIcon.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = MenuIcon.png; sourceTree = "<group>"; };
 		CA0000000000000000000019 /* MenuIcon@2x.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "MenuIcon@2x.png"; sourceTree = "<group>"; };
 		CA000000000000000000001B /* Fonts */ = {isa = PBXFileReference; lastKnownFileType = folder; path = Fonts; sourceTree = "<group>"; };
@@ -167,7 +167,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				CA0000000000000000000016 /* AppIcon.icns in Resources */,
+				CA0000000000000000000016 /* AppIcon.icon in Resources */,
 				CA0000000000000000000018 /* MenuIcon.png in Resources */,
 				CA000000000000000000001A /* MenuIcon@2x.png in Resources */,
 				CA000000000000000000001C /* Fonts in Resources */,
@@ -190,7 +190,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "set -e\nLIC=\"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/Licenses\"\nmkdir -p \"$LIC\"\ncp \"$SRCROOT/Resources/Fonts/OFL.txt\" \"$LIC/CourierPrimeCode-OFL.txt\"\n# SwiftTerm is checked out under DerivedData/<project>/SourcePackages.\nST=\"\"\nfor d in \"$BUILD_DIR/../../SourcePackages\" \"$BUILD_ROOT/../../SourcePackages\" \"$SRCROOT/.build\"; do\n  if [ -f \"$d/checkouts/SwiftTerm/LICENSE\" ]; then ST=\"$d/checkouts/SwiftTerm/LICENSE\"; break; fi\ndone\nif [ -n \"$ST\" ]; then cp \"$ST\" \"$LIC/SwiftTerm-LICENSE.txt\"; else echo \"warning: SwiftTerm LICENSE not found; About > Show License Files will lack it\"; fi\n";
+			shellScript = "set -e\nLIC=\"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/Licenses\"\nmkdir -p \"$LIC\"\ninstall -m 644 \"$SRCROOT/Resources/Fonts/OFL.txt\" \"$LIC/CourierPrimeCode-OFL.txt\"\n# SwiftTerm is checked out under DerivedData/<project>/SourcePackages.\nST=\"\"\nfor d in \"$BUILD_DIR/../../SourcePackages\" \"$BUILD_ROOT/../../SourcePackages\" \"$SRCROOT/.build\"; do\n  if [ -f \"$d/checkouts/SwiftTerm/LICENSE\" ]; then ST=\"$d/checkouts/SwiftTerm/LICENSE\"; break; fi\ndone\nif [ -n \"$ST\" ]; then install -m 644 \"$ST\" \"$LIC/SwiftTerm-LICENSE.txt\"; else echo \"warning: SwiftTerm LICENSE not found; About > Show License Files will lack it\"; fi\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 

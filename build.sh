@@ -10,7 +10,13 @@ rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp .build/release/ClaudeAgent "$APP/Contents/MacOS/ClaudeAgent"
 cp Resources/Info.plist "$APP/Contents/Info.plist"
-cp Resources/AppIcon.icns Resources/MenuIcon.png Resources/MenuIcon@2x.png "$APP/Contents/Resources/"
+cp Resources/MenuIcon.png Resources/MenuIcon@2x.png "$APP/Contents/Resources/"
+# App icon: compile the Icon Composer file into Assets.car (Liquid Glass on macOS 26,
+# pre-rendered images on older macOS) plus an AppIcon.icns fallback.
+xcrun actool Resources/AppIcon.icon --compile "$APP/Contents/Resources" --platform macosx \
+  --minimum-deployment-target 13.0 --app-icon AppIcon \
+  --output-partial-info-plist "build/AppIcon-partial.plist" >/dev/null 2>&1 \
+  || { echo "error: actool couldn't compile Resources/AppIcon.icon (needs Xcode 26 or later)" >&2; exit 1; }
 mkdir -p "$APP/Contents/Resources/Fonts"
 cp Resources/Fonts/*.ttf Resources/Fonts/OFL.txt "$APP/Contents/Resources/Fonts/"   # Courier Prime Code + its SIL OFL 1.1 license
 # SwiftTerm is compiled into the app; its MIT license must ship with it.

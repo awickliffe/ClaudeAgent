@@ -28,7 +28,7 @@ When the app starts, and each time you open a new tab, it asks which agent to ru
 ## Requirements
 
 - macOS 13 Ventura or later
-- Xcode (or the Xcode command-line tools) with Swift 5.9+
+- Xcode 26 or later to build (its `actool` compiles the Icon Composer app icon); the app itself runs on macOS 13+
 - The Claude CLI installed and signed in (`claude` on your `PATH` in zsh)
 
 ## Build and install
@@ -147,7 +147,7 @@ Config/
   Local.xcconfig               Your signing team (not in git)
 Resources/
   Info.plist                   App bundle metadata
-  AppIcon.icns                 App icon
+  AppIcon.icon                 App icon (Icon Composer; compiled by actool)
   Fonts/                       Courier Prime Code (regular, italic) and its OFL.txt license
   MenuIcon.png, @2x            Menu bar template icon
 Sources/ClaudeAgent/
