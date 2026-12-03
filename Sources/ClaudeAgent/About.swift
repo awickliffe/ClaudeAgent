@@ -1,4 +1,5 @@
 import AppKit
+import SwiftUI
 
 /// Who is signed in to the Claude CLI, from `claude auth status --json`.
 struct ClaudeAccount {
@@ -56,49 +57,96 @@ struct ClaudeAccount {
     }
 }
 
+/// About window that sizes itself to its content (the standard About panel puts
+/// credits in a fixed-height scrolling box).
 enum AboutPanel {
+    private static var window: NSWindow?
+
     static func show() {
         DispatchQueue.global(qos: .userInitiated).async {
             let account = ClaudeAccount.fetch()
-            DispatchQueue.main.async {
-                NSApp.activate(ignoringOtherApps: true)
-                NSApp.orderFrontStandardAboutPanel(options: [
-                    .credits: credits(for: account),
-                    .applicationName: "Claude Agent",
-                ])
-            }
+            DispatchQueue.main.async { present(AboutView(account: account)) }
         }
     }
 
-    private static func credits(for account: ClaudeAccount) -> NSAttributedString {
-        let center = NSMutableParagraphStyle()
-        center.alignment = .center
-        center.paragraphSpacing = 2
-        let label: [NSAttributedString.Key: Any] = [
-            .font: NSFont.systemFont(ofSize: 11), .foregroundColor: NSColor.secondaryLabelColor, .paragraphStyle: center]
-        let value: [NSAttributedString.Key: Any] = [
-            .font: NSFont.systemFont(ofSize: 12, weight: .semibold), .foregroundColor: NSColor.labelColor, .paragraphStyle: center]
-        let detail: [NSAttributedString.Key: Any] = [
-            .font: NSFont.systemFont(ofSize: 11), .foregroundColor: NSColor.labelColor, .paragraphStyle: center]
+    private static func present(_ view: AboutView) {
+        let hosting = NSHostingView(rootView: view)
+        let size = hosting.fittingSize
+        let w = window ?? {
+            let w = NSWindow(contentRect: NSRect(origin: .zero, size: size),
+                             styleMask: [.titled, .closable], backing: .buffered, defer: false)
+            w.title = ""
+            w.titlebarAppearsTransparent = true
+            w.isReleasedWhenClosed = false
+            w.tabbingMode = .disallowed
+            w.center()
+            window = w
+            return w
+        }()
+        w.contentView = hosting
+        w.setContentSize(size)
+        NSApp.activate(ignoringOtherApps: true)
+        w.makeKeyAndOrderFront(nil)
+    }
+}
 
-        let s = NSMutableAttributedString()
-        if account.loggedIn {
-            s.append(NSAttributedString(string: "Signed in to Claude as\n", attributes: label))
-            let primary = account.name ?? account.email ?? "Unknown user"
-            s.append(NSAttributedString(string: primary + "\n", attributes: value))
-            var lines: [String] = []
-            if account.name != nil, let email = account.email { lines.append(email) }
-            let orgPlan = [account.organization, account.plan.map { $0.capitalized }].compactMap { $0 }
-            if !orgPlan.isEmpty { lines.append(orgPlan.joined(separator: " · ")) }
-            if !lines.isEmpty { s.append(NSAttributedString(string: lines.joined(separator: "\n") + "\n", attributes: detail)) }
-        } else {
-            s.append(NSAttributedString(string: "Not signed in to Claude\n", attributes: value))
-            s.append(NSAttributedString(string: "Run `claude auth login` in a tab to sign in.\n", attributes: detail))
+private struct AboutView: View {
+    let account: ClaudeAccount
+
+    private var version: String {
+        let info = Bundle.main.infoDictionary
+        let short = info?["CFBundleShortVersionString"] as? String ?? "1.0"
+        let build = info?["CFBundleVersion"] as? String ?? "1"
+        return "Version \(short) (\(build))"
+    }
+
+    var body: some View {
+        VStack(spacing: 14) {
+            Image(nsImage: NSApp.applicationIconImage)
+                .resizable()
+                .frame(width: 96, height: 96)
+            VStack(spacing: 2) {
+                Text("Claude Agent").font(.title2.weight(.semibold))
+                Text(version).font(.callout).foregroundStyle(.secondary)
+            }
+
+            VStack(spacing: 3) {
+                if account.loggedIn {
+                    Text("Signed in to Claude as").font(.caption).foregroundStyle(.secondary)
+                    Text(account.name ?? account.email ?? "Unknown user").font(.body.weight(.semibold))
+                    if account.name != nil, let email = account.email { Text(email).font(.callout) }
+                    let orgPlan = [account.organization, account.plan.map { $0.capitalized }].compactMap { $0 }
+                    if !orgPlan.isEmpty { Text(orgPlan.joined(separator: " · ")).font(.callout) }
+                } else {
+                    Text("Not signed in to Claude").font(.body.weight(.semibold))
+                    Text("Run claude auth login in a tab to sign in.").font(.callout)
+                }
+                Text("Mac user: \(NSFullUserName()) (\(NSUserName()))")
+                    .font(.caption).foregroundStyle(.secondary)
+                    .padding(.top, 6)
+            }
+            .textSelection(.enabled)
+
+            Divider()
+
+            VStack(spacing: 6) {
+                Text(BundledFonts.notice)
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Button("Show License Files") {
+                    if let dir = Bundle.main.resourceURL?.appendingPathComponent("Licenses") {
+                        NSWorkspace.shared.open(dir)
+                    }
+                }
+                .controlSize(.small)
+            }
         }
-        s.append(NSAttributedString(string: "\nMac user: \(NSFullUserName()) (\(NSUserName()))", attributes: label))
-        let small: [NSAttributedString.Key: Any] = [
-            .font: NSFont.systemFont(ofSize: 10), .foregroundColor: NSColor.tertiaryLabelColor, .paragraphStyle: center]
-        s.append(NSAttributedString(string: "\n\n" + BundledFonts.notice, attributes: small))
-        return s
+        .multilineTextAlignment(.center)
+        .padding(.horizontal, 28)
+        .padding(.top, 8)
+        .padding(.bottom, 22)
+        .frame(width: 360)
+        .fixedSize(horizontal: false, vertical: true)
     }
 }
