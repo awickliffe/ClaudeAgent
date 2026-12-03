@@ -1,21 +1,120 @@
 # Claude Agent
 
-A small macOS app that runs the Claude CLI in tabs, one agent per tab.
+A native macOS app that runs the [Claude Code](https://docs.claude.com/en/docs/claude-code) CLI in tabs, one agent per tab.
 
-- On launch, and for every new tab (⌘T or the tab bar's +), it asks which agent to run.
-  The list comes from `~/.claude/agents/*.md`. Named aliases show as "Moriarty (qa)", "Holmes (rca)" and so on.
-  "Claude" opens a plain session with no agent.
-- Each tab runs `claude --agent <name>` in a login zsh, so PATH matches Terminal. It starts in the folder you pick (home by default).
-- ⌘W closes a tab and asks first if Claude is still running. ⌘R restarts an ended session. ⌘⇧[ and ⌘⇧] switch tabs.
-- The app remembers the last agent and folder you picked.
-- **Closing the window keeps sessions running.** The red close button (or ⌘⇧W) hides the window and the Dock icon. Every `claude` session keeps running.
-- **Menu bar icon** (the black robot): Open Claude Code, New Agent Session, About, and Exit Claude Code. It also shows how many sessions are running.
-- **Settings (⌘,)**: font, size, text, background, opacity, cursor and selection colors, theme presets, cursor shape and blink, Option as Meta, mouse reporting, scrollback, starting folder, extra `claude` arguments, and whether to confirm before closing a running tab.
-- **About** shows the Claude account you're signed in with (from `claude auth status`) and your Mac user.
+When the app starts, and each time you open a new tab, it asks which agent to run (for example **Moriarty (qa)**). It then starts `claude --agent <name>` in that tab. Close the window and your sessions keep running in the background. Bring them back from the robot icon in the menu bar.
+
+## Features
+
+- **Agent picker:** lists the agents in `~/.claude/agents/*.md`, the same files `claude --agent` reads.
+  Agents described as `Alias for the qa agent (display name moriarty)` are shown by name, e.g. *Moriarty (qa)*. Their base agents are left out so each one appears only once.
+  **Claude** starts a plain session with no agent.
+- **Tabs:** uses native macOS window tabs. ⌘T or the tab bar's **+** opens a new tab and asks for an agent again.
+- **Closing the window keeps sessions running:** the red close button (or ⌘⇧W) hides the window and the Dock icon. Every `claude` process keeps running.
+- **Menu bar icon:**
+  - **Open Claude Code**
+  - **New Agent Session**
+  - **About**
+  - **Exit Claude Code**, which asks first if sessions are still running.
+
+  The menu also shows how many sessions are running.
+- **Settings (⌘,):** font, colors, cursor, terminal behavior and session defaults, applied live to open tabs.
+- **About:** shows the Claude account you're signed in with (from `claude auth status`) and your Mac user.
+- Remembers the last agent and folder you picked.
+
+## Requirements
+
+- macOS 13 Ventura or later
+- Xcode (or the Xcode command-line tools) with Swift 5.9+
+- The Claude CLI installed and signed in (`claude` on your `PATH` in zsh)
+
+## Build and install
+
+```bash
+git clone https://github.com/awickliffe/ClaudeCLI.git
+cd ClaudeCLI
+./build.sh --install
+```
+
+`./build.sh` builds `build/Claude Agent.app`. With `--install` it also copies the app to `~/Applications`. The app is ad-hoc signed for local use.
+
+To work on the code:
+
+```bash
+swift build
+swift run
+```
+
+## Keyboard shortcuts
+
+| Shortcut | Action |
+| --- | --- |
+| ⌘T | New tab (asks for an agent) |
+| ⌘W | Close tab (ends that session; asks first if Claude is running) |
+| ⌘⇧W | Close window: hides the app, sessions keep running |
+| ⌘R | Restart the session in this tab |
+| ⌘⇧[ / ⌘⇧] | Previous / next tab |
+| ⌘, | Settings |
+| ⌘Q | Quit (asks first if sessions are running) |
+
+In the agent picker, use the arrow keys and Return, or double-click an agent.
+
+## Settings
+
+**Appearance**
+- Font (any installed monospaced font) and size
+- Theme presets: Claude Dark, Claude Light, Solarized Dark, Solarized Light, Midnight, Terminal Basic
+- Text, background, cursor and selection colors
+- Background opacity (the window becomes translucent below 100%)
+- Cursor shape (block, underline, bar) and blinking
+
+**Terminal**
+- Use Option as the Meta key
+- Allow mouse reporting (hold Option to select text anyway)
+- Scrollback length (applies to new and restarted tabs)
+- Show the CLI's task title in the window title
+
+**Sessions**
+- Start new tabs in the last folder you used, or in a fixed folder
+- Extra arguments added to every `claude` command, e.g. `--model opus` (applies to new and restarted sessions)
+- Ask before closing a tab while Claude is running
+- Reset all settings
+
+## How it works
+
+Each tab runs:
+
+```
+/bin/zsh -l -i -c "exec claude [--agent <name>] [extra arguments]"
+```
+
+It starts in the chosen folder. Running zsh as an interactive login shell gives the session the same `PATH` and environment as Terminal. Environment variables from a parent Claude Code session (`CLAUDECODE`, `CLAUDE_CODE_*`) are removed so they don't affect the child CLI.
 
 The terminal is [SwiftTerm](https://github.com/migueldeicaza/SwiftTerm), pulled in with Swift Package Manager.
 
-## Build
+## Project layout
 
-    ./build.sh            # builds build/Claude Agent.app
-    ./build.sh --install  # also copies it to ~/Applications
+```
+Package.swift                  SwiftPM manifest (SwiftTerm dependency)
+build.sh                       Builds and optionally installs the .app bundle
+Resources/
+  Info.plist                   App bundle metadata
+  AppIcon.icns                 App icon
+  MenuIcon.png, @2x            Menu bar template icon
+Sources/ClaudeAgent/
+  main.swift                   App entry point
+  AppDelegate.swift            Menus, menu bar item, tabs, Dock show/hide, quit
+  TabWindowController.swift    One tab: agent picker, then a terminal session
+  AgentPickerView.swift        SwiftUI agent picker
+  AgentCatalog.swift           Reads ~/.claude/agents; remembers last choices
+  Settings.swift               Settings model, persisted in UserDefaults
+  SettingsView.swift           SwiftUI Settings window
+  About.swift                  About panel with the signed-in Claude account
+```
+
+## Troubleshooting
+
+- **"command not found: claude" in a tab:** make sure `claude` is on your `PATH` in an interactive zsh (`zsh -l -i -c 'which claude'`).
+- **An agent is missing from the picker:** the agent's `.md` file needs YAML front matter with a `name:` field, and it must be in `~/.claude/agents`.
+- **About says "Not signed in":** run `claude auth login` in a tab.
+- **The window is gone but the app is running:** click the robot in the menu bar and choose **Open Claude Code**.
