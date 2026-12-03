@@ -124,7 +124,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         openTab(attachedTo: host)
     }
 
-    private func openTab(attachedTo host: NSWindow?) {
+    /// ⌘N: open the agent picker in a window of its own, beside the current one.
+    @objc func newWindow(_ sender: Any?) {
+        openTab(attachedTo: nil, separateWindow: true)
+    }
+
+    private func openTab(attachedTo host: NSWindow?, separateWindow: Bool = false) {
         let tab = TabWindowController()
         tab.onClose = { [weak self] closed in
             guard let self else { return }
@@ -134,11 +139,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         tabs.append(tab)
         showInDock()
-        if let host, let window = tab.window, host.isVisible {
+        if separateWindow, let window = tab.window {
+            // Keep macOS from merging it into the open window's tabs, and offset it so
+            // it doesn't sit exactly on top of that window.
+            window.tabbingMode = .disallowed
+            if let front = NSApp.orderedWindows.first(where: { w in self.tabs.contains { $0.window === w } && w !== window }) {
+                window.setFrameTopLeftPoint(front.cascadeTopLeft(from: NSPoint(x: front.frame.minX, y: front.frame.maxY)))
+            }
+        } else if let host, let window = tab.window, host.isVisible {
             host.addTabbedWindow(window, ordered: .above)
         }
         tab.showWindow(nil)
         tab.window?.makeKeyAndOrderFront(nil)
+        // Later ⌘T tabs can join this window again.
+        if separateWindow { tab.window?.tabbingMode = .preferred }
     }
 
     // MARK: Menu
@@ -167,6 +181,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         addSubmenu(appMenu, title: appName, to: main)
 
         let file = NSMenu(title: "File")
+        file.addItem(withTitle: "New Window…", action: #selector(newWindow(_:)), keyEquivalent: "n")
         file.addItem(withTitle: "New Tab…", action: #selector(newTab(_:)), keyEquivalent: "t")
         file.addItem(withTitle: "Restart Session", action: #selector(TabWindowController.restartSession(_:)), keyEquivalent: "r")
         file.addItem(.separator())

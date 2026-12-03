@@ -220,11 +220,6 @@ private struct SessionsPane: View {
     }
 
     private func chooseFolder() {
-        let panel = NSOpenPanel()
-        panel.canChooseDirectories = true
-        panel.canChooseFiles = false
-        panel.directoryURL = URL(fileURLWithPath: settings.defaultFolder)
-        panel.prompt = "Use Folder"
-        if panel.runModal() == .OK, let url = panel.url { settings.defaultFolder = url.path }
+        FolderChooser.choose(startingAt: settings.defaultFolder) { settings.defaultFolder = $0 }
     }
 }

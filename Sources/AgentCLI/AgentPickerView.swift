@@ -114,16 +114,7 @@ struct AgentPickerView: View {
     }
 
     private func chooseFolder() {
-        let panel = NSOpenPanel()
-        panel.canChooseDirectories = true
-        panel.canChooseFiles = false
-        panel.allowsMultipleSelection = false
-        panel.directoryURL = URL(fileURLWithPath: directory)
-        panel.prompt = "Use Folder"
-        panel.message = "Folder the Claude CLI starts in"
-        if panel.runModal() == .OK, let url = panel.url {
-            directory = url.path
-        }
+        FolderChooser.choose(startingAt: directory, message: "Folder the Claude CLI starts in") { directory = $0 }
     }
 
     private func abbreviated(_ path: String) -> String {

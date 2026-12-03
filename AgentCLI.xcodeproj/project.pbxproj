@@ -20,6 +20,7 @@
 		CA00000000000000000000F2 /* Migration.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA00000000000000000000F1 /* Migration.swift */; };
 		CA00000000000000000000F4 /* ProcessSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA00000000000000000000F3 /* ProcessSupport.swift */; };
 		CA00000000000000000000F6 /* DroppableTerminalView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA00000000000000000000F5 /* DroppableTerminalView.swift */; };
+		CA00000000000000000000F8 /* FolderChooser.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA00000000000000000000F7 /* FolderChooser.swift */; };
 		CA0000000000000000000016 /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = CA0000000000000000000015 /* AppIcon.icon */; };
 		CA0000000000000000000018 /* MenuIcon.png in Resources */ = {isa = PBXBuildFile; fileRef = CA0000000000000000000017 /* MenuIcon.png */; };
 		CA000000000000000000001A /* MenuIcon@2x.png in Resources */ = {isa = PBXBuildFile; fileRef = CA0000000000000000000019 /* MenuIcon@2x.png */; };
@@ -42,6 +43,7 @@
 		CA00000000000000000000F1 /* Migration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Migration.swift; sourceTree = "<group>"; };
 		CA00000000000000000000F3 /* ProcessSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProcessSupport.swift; sourceTree = "<group>"; };
 		CA00000000000000000000F5 /* DroppableTerminalView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DroppableTerminalView.swift; sourceTree = "<group>"; };
+		CA00000000000000000000F7 /* FolderChooser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FolderChooser.swift; sourceTree = "<group>"; };
 		CA0000000000000000000015 /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; path = AppIcon.icon; sourceTree = "<group>"; };
 		CA0000000000000000000017 /* MenuIcon.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = MenuIcon.png; sourceTree = "<group>"; };
 		CA0000000000000000000019 /* MenuIcon@2x.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "MenuIcon@2x.png"; sourceTree = "<group>"; };
@@ -88,6 +90,7 @@
 				CA00000000000000000000F1,
 				CA00000000000000000000F3,
 				CA00000000000000000000F5,
+				CA00000000000000000000F7,
 			);
 			path = Sources/AgentCLI; sourceTree = "<group>";
 		};
@@ -221,6 +224,7 @@
 				CA00000000000000000000F2 /* Migration.swift in Sources */,
 				CA00000000000000000000F4 /* ProcessSupport.swift in Sources */,
 				CA00000000000000000000F6 /* DroppableTerminalView.swift in Sources */,
+				CA00000000000000000000F8 /* FolderChooser.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
