@@ -84,7 +84,13 @@ enum AgentCatalog {
 
         // Base agents that have a named alias (qa -> Moriarty) are shown once, by name.
         agents.removeAll { $0.role == nil && aliasTargets.contains($0.id) }
-        agents.sort { $0.displayName.localizedCaseInsensitiveCompare($1.displayName) == .orderedAscending }
+        // Most-used agents first (by sessions started from the picker), then the rest A–Z.
+        let uses = Prefs.agentUseCounts
+        agents.sort { a, b in
+            let ua = uses[a.id] ?? 0, ub = uses[b.id] ?? 0
+            if ua != ub { return ua > ub }
+            return a.displayName.localizedCaseInsensitiveCompare(b.displayName) == .orderedAscending
+        }
         return [Agent.plainClaude] + agents
     }
 
@@ -117,6 +123,18 @@ enum AgentCatalog {
 
 enum Prefs {
     private static let agentKey = "lastAgentID"
+    private static let useCountsKey = "agentUseCounts"
+
+    /// How many sessions each agent has been started with, keyed by agent id.
+    static var agentUseCounts: [String: Int] {
+        (UserDefaults.standard.dictionary(forKey: useCountsKey) as? [String: Int]) ?? [:]
+    }
+
+    static func recordUse(of agentID: String) {
+        var counts = agentUseCounts
+        counts[agentID, default: 0] += 1
+        UserDefaults.standard.set(counts, forKey: useCountsKey)
+    }
     private static let dirKey = "lastDirectory"
 
     static var lastAgentID: String? {

@@ -9,6 +9,7 @@ When the app starts, and each time you open a new tab, it asks which agent to ru
 - **Agent picker:** lists the agents in `~/.claude/agents/*.md`, the same files `claude --agent` reads.
   Agents described as `Alias for the qa agent (display name moriarty)` are shown by name, e.g. *Moriarty (qa)*. Their base agents are left out so each one appears only once.
   **Claude** starts a plain session with no agent.
+  Below it, the agents you start most often come first, then the rest A–Z. Restarting a session doesn't count as a new use.
 - **Tabs:** uses native macOS window tabs. ⌘T or the tab bar's **+** opens a new tab and asks for an agent again.
 - **Closing the window keeps sessions running:** the red close button (or ⌘⇧W) hides the window and the Dock icon. Every `claude` process keeps running.
 - **Menu bar icon:**

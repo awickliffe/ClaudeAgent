@@ -49,7 +49,7 @@ final class TabWindowController: NSWindowController, NSWindowDelegate, LocalProc
             agents: AgentCatalog.load(),
             initialSelection: Prefs.lastAgentID,
             initialDirectory: AppSettings.shared.startFolder,
-            onOpen: { [weak self] agent, dir in self?.start(agent: agent, directory: dir) },
+            onOpen: { [weak self] agent, dir in self?.start(agent: agent, directory: dir, fromPicker: true) },
             onCancel: { [weak self] in self?.window?.close() })
         window?.contentView = NSHostingView(rootView: picker)
         window?.title = "Choose an Agent"
@@ -58,7 +58,7 @@ final class TabWindowController: NSWindowController, NSWindowDelegate, LocalProc
 
     // MARK: Session
 
-    private func start(agent: Agent, directory: String) {
+    private func start(agent: Agent, directory: String, fromPicker: Bool = false) {
         guard let window else { return }
         // First real use of the folder: if it's protected, this is when macOS asks.
         var isDir: ObjCBool = false
@@ -71,6 +71,7 @@ final class TabWindowController: NSWindowController, NSWindowDelegate, LocalProc
             return
         }
         Prefs.lastAgentID = agent.id
+        if fromPicker { Prefs.recordUse(of: agent.id) }  // restarts don't count
         Prefs.lastDirectory = directory
         self.agent = agent
         self.directory = directory
