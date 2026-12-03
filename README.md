@@ -31,6 +31,7 @@ Agent CLI wraps the [Claude Code](https://docs.claude.com/en/docs/claude-code) c
 | --- | --- |
 | **Agent picker** | Lists the agents in `~/.claude/agents`, the same files `claude --agent` reads. Your most-used agents come first, then the rest alphabetically. **Claude** starts a plain session with no agent. |
 | **Run options** | After you choose an agent, Agent CLI offers the ways that agent can start, such as *One issue*, *All*, *Loop* or *Demo*. They're read from the agent's own definition, so new agents need no app changes. **Custom instructions…** and **Just open** are always available. |
+| **Drag and drop** | Drop files, folders or images onto a session to paste their paths, as Terminal.app does. Claude Code attaches dropped images to your message. Images with no file behind them, such as one dragged from a browser, are saved as PNG files first. |
 | **Native tabs** | Standard macOS window tabs. ⌘T opens a new tab and asks for an agent. |
 | **Background sessions** | The close button hides the window and the Dock icon, and every `claude` process keeps running. |
 | **Menu bar access** | **Open Current Session**, **New Agent Session**, **About**, and **Exit Agent CLI**, plus how many sessions are running. |
@@ -89,9 +90,10 @@ This builds `build/Agent CLI.app` and copies it to `~/Applications`. Leave out `
 
 1. Launch **Agent CLI**, choose an agent and a working folder, and click **Next**.
 2. Pick a run option, or choose **Custom instructions…** or **Just open**, and click **Run**.
-3. Press ⌘T for more agents in more tabs.
-4. Close the window when you're done looking. Your sessions keep running in the background.
-5. To return, click the Agent CLI icon in the menu bar and choose **Open Current Session**.
+3. To share a file or screenshot with Claude, drag it onto the session.
+4. Press ⌘T for more agents in more tabs.
+5. Close the window when you're done looking. Your sessions keep running in the background.
+6. To return, click the Agent CLI icon in the menu bar and choose **Open Current Session**.
 
 ### Keyboard shortcuts
 
@@ -254,6 +256,7 @@ Sources/AgentCLI/
   BundledFonts.swift           Registers the bundled font
   Migration.swift              Carries settings over from the app's former name
   ProcessSupport.swift         Safe argument splitting; helper processes with timeouts
+  DroppableTerminalView.swift  Drag-and-drop of files and images into a session
 docs/images/                   Images used in this README
 ```
 

@@ -94,7 +94,7 @@ final class TabWindowController: NSWindowController, NSWindowDelegate, LocalProc
         cliTitle = ""
         endedByApp = false
 
-        let tv = LocalProcessTerminalView(frame: window.contentLayoutRect, font: AppSettings.shared.font,
+        let tv = DroppableTerminalView(frame: window.contentLayoutRect, font: AppSettings.shared.font,
                                           options: AppSettings.shared.terminalOptions)
         tv.processDelegate = self
         window.contentView = tv
