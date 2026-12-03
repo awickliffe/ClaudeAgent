@@ -19,17 +19,11 @@ struct ClaudeAccount {
         var env = ProcessInfo.processInfo.environment
         for key in env.keys where key == "CLAUDECODE" || key.hasPrefix("CLAUDE_CODE_") { env.removeValue(forKey: key) }
         p.environment = env
-        let out = Pipe()
-        p.standardOutput = out
         p.standardError = FileHandle.nullDevice
         p.standardInput = FileHandle.nullDevice
-        do { try p.run() } catch { return account }
-
         // Don't let a stuck CLI hang the About box.
-        let deadline = DispatchTime.now() + 8
-        DispatchQueue.global().asyncAfter(deadline: deadline) { if p.isRunning { p.terminate() } }
-        let data = out.fileHandleForReading.readDataToEndOfFile()
-        p.waitUntilExit()
+        guard let output = try? ProcessRunner.run(p, timeout: 8), !output.timedOut else { return account }
+        let data = output.data
 
         // Output may have shell noise before the JSON.
         guard let text = String(data: data, encoding: .utf8),

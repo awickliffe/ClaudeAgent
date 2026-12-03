@@ -55,35 +55,58 @@ final class AppSettings: ObservableObject {
 
     static let systemFontName = "System Monospaced"
 
+    /// Built-in defaults. Also the fallback when a stored value is missing or the wrong type.
+    private static let defaultValues: [String: Any] = [
+        "fontName": BundledFonts.defaultFontName, "fontSize": 13.0,
+        "foreground": "#E6E6E6", "background": "#1C1C1F", "backgroundOpacity": 1.0,
+        "cursorColor": "#D97857", "selectionColor": "#3A5A7A",
+        "cursorShape": CursorShape.block.rawValue, "cursorBlink": false, "showCLITitle": true,
+        "optionAsMeta": true, "mouseReporting": true, "scrollback": 10_000,
+        "useLastFolder": true, "defaultFolder": FileManager.default.homeDirectoryForCurrentUser.path,
+        "extraArguments": "", "confirmClose": true, "closeTabOnExit": true, "useClaudeForRunOptions": true,
+    ]
+
     private init() {
-        d.register(defaults: [
-            "fontName": BundledFonts.defaultFontName, "fontSize": 13.0,
-            "foreground": "#E6E6E6", "background": "#1C1C1F", "backgroundOpacity": 1.0,
-            "cursorColor": "#D97857", "selectionColor": "#3A5A7A",
-            "cursorShape": CursorShape.block.rawValue, "cursorBlink": false, "showCLITitle": true,
-            "optionAsMeta": true, "mouseReporting": true, "scrollback": 10_000,
-            "useLastFolder": true, "defaultFolder": FileManager.default.homeDirectoryForCurrentUser.path,
-            "extraArguments": "", "confirmClose": true, "closeTabOnExit": true, "useClaudeForRunOptions": true,
-        ])
-        fontName = d.string(forKey: "fontName")!
-        fontSize = d.double(forKey: "fontSize")
-        foreground = NSColor(hex: d.string(forKey: "foreground")!) ?? .white
-        background = NSColor(hex: d.string(forKey: "background")!) ?? .black
-        backgroundOpacity = d.double(forKey: "backgroundOpacity")
-        cursorColor = NSColor(hex: d.string(forKey: "cursorColor")!) ?? .orange
-        selectionColor = NSColor(hex: d.string(forKey: "selectionColor")!) ?? .selectedTextBackgroundColor
-        cursorShape = CursorShape(rawValue: d.string(forKey: "cursorShape")!) ?? .block
-        cursorBlink = d.bool(forKey: "cursorBlink")
-        showCLITitle = d.bool(forKey: "showCLITitle")
-        optionAsMeta = d.bool(forKey: "optionAsMeta")
-        mouseReporting = d.bool(forKey: "mouseReporting")
-        scrollback = d.integer(forKey: "scrollback")
-        useLastFolder = d.bool(forKey: "useLastFolder")
-        defaultFolder = d.string(forKey: "defaultFolder")!
-        extraArguments = d.string(forKey: "extraArguments")!
-        confirmClose = d.bool(forKey: "confirmClose")
-        closeTabOnExit = d.bool(forKey: "closeTabOnExit")
-        useClaudeForRunOptions = d.bool(forKey: "useClaudeForRunOptions")
+        d.register(defaults: Self.defaultValues)
+        // Read defensively: a value written by hand (`defaults write`) with the wrong type or an
+        // out-of-range number falls back to the default instead of crashing or breaking a tab.
+        let store = UserDefaults.standard
+        func string(_ key: String) -> String {
+            (store.object(forKey: key) as? String) ?? (Self.defaultValues[key] as? String) ?? ""
+        }
+        func number(_ key: String, in range: ClosedRange<Double>) -> Double {
+            let fallback = Self.defaultValues[key] as? Double ?? range.lowerBound
+            guard let n = store.object(forKey: key) as? NSNumber else { return fallback }
+            let v = n.doubleValue
+            return v.isFinite && range.contains(v) ? v : fallback
+        }
+        func flag(_ key: String) -> Bool {
+            (store.object(forKey: key) as? NSNumber)?.boolValue ?? (Self.defaultValues[key] as? Bool) ?? false
+        }
+        func color(_ key: String) -> NSColor {
+            NSColor(hex: string(key)) ?? NSColor(hex: Self.defaultValues[key] as? String ?? "") ?? .gray
+        }
+
+        fontName = string("fontName")
+        fontSize = number("fontSize", in: 9...28)
+        foreground = color("foreground")
+        background = color("background")
+        backgroundOpacity = number("backgroundOpacity", in: 0.3...1)
+        cursorColor = color("cursorColor")
+        selectionColor = color("selectionColor")
+        cursorShape = CursorShape(rawValue: string("cursorShape")) ?? .block
+        cursorBlink = flag("cursorBlink")
+        showCLITitle = flag("showCLITitle")
+        optionAsMeta = flag("optionAsMeta")
+        mouseReporting = flag("mouseReporting")
+        let lines = (store.object(forKey: "scrollback") as? NSNumber)?.intValue ?? 10_000
+        scrollback = (100...1_000_000).contains(lines) ? lines : 10_000
+        useLastFolder = flag("useLastFolder")
+        defaultFolder = string("defaultFolder")
+        extraArguments = string("extraArguments")
+        confirmClose = flag("confirmClose")
+        closeTabOnExit = flag("closeTabOnExit")
+        useClaudeForRunOptions = flag("useClaudeForRunOptions")
     }
 
     func apply(theme: Theme) {
@@ -169,8 +192,10 @@ final class AppSettings: ObservableObject {
         return [systemFontName] + regular.sorted { $0.localizedCaseInsensitiveCompare($1) == .orderedAscending }
     }
 
-    /// Pushes the current settings into a terminal view and its window.
-    func apply(to tv: LocalProcessTerminalView, window: NSWindow?) {
+    /// Pushes the current settings into a terminal view and its window. The cursor style is
+    /// sent only when `sendCursorStyle` is true (when it changed), so other setting changes
+    /// don't override a cursor style the CLI chose for itself.
+    func apply(to tv: LocalProcessTerminalView, window: NSWindow?, sendCursorStyle: Bool) {
         if tv.font != font { tv.font = font }
         tv.nativeForegroundColor = foreground.usingColorSpace(.sRGB) ?? foreground
         tv.nativeBackgroundColor = (background.usingColorSpace(.sRGB) ?? background)
@@ -180,7 +205,7 @@ final class AppSettings: ObservableObject {
         tv.optionAsMetaKey = optionAsMeta
         tv.allowMouseReporting = mouseReporting
         // DECSCUSR: set the cursor style the same way a program would.
-        tv.feed(text: "\u{1b}[\(decscusr) q")
+        if sendCursorStyle { tv.feed(text: "\u{1b}[\(decscusr) q") }
         if let window {
             let translucent = backgroundOpacity < 0.999
             window.isOpaque = !translucent

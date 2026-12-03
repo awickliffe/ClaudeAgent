@@ -37,12 +37,17 @@ final class AgentOptionsStore {
     }
 
     private struct CacheEntry: Codable { var fingerprint: String; var options: [RunOption]; var date: Date }
+    /// A lookup that failed, kept so new tabs don't retry it (and pay for it) again and again.
+    private struct Failure { var fingerprint: String; var error: Error; var date: Date }
+    /// How long a failed lookup is remembered, unless the agent's files change or you press ↻.
+    private let failureMemory: TimeInterval = 60 * 60
 
     /// Bump when the lookup prompt or schema changes so old answers are re-read.
     private let promptVersion = "3"
     private let queue = DispatchQueue(label: "AgentOptionsStore")
     private var cache: [String: CacheEntry] = [:]
     private var waiting: [String: [(Result<[RunOption], Error>) -> Void]] = [:]
+    private var failures: [String: Failure] = [:]
 
     private init() { cache = loadCache() }
 
@@ -62,11 +67,26 @@ final class AgentOptionsStore {
         return queue.sync { cache[agent.id].flatMap { $0.fingerprint == fp ? $0.options : nil } }
     }
 
-    /// Returns cached options, or asks Claude (once at a time per agent). Completion runs on main.
+    /// A recent failure for this exact definition, if there is one.
+    private func recentFailure(for agent: Agent) -> Error? {
+        guard let fp = fingerprint(for: agent) else { return nil }
+        return queue.sync {
+            guard let f = failures[agent.id], f.fingerprint == fp,
+                  Date().timeIntervalSince(f.date) < failureMemory else { return nil }
+            return f.error
+        }
+    }
+
+    /// Returns cached options (or a recent failure), or asks Claude (once at a time per agent).
+    /// `forceRefresh` (the ↻ button) always asks again. Completion runs on main.
     func options(for agent: Agent, forceRefresh: Bool = false,
                  completion: @escaping (Result<[RunOption], Error>) -> Void) {
         if !forceRefresh, let cached = cachedOptions(for: agent) {
             DispatchQueue.main.async { completion(.success(cached)) }
+            return
+        }
+        if !forceRefresh, let error = recentFailure(for: agent) {
+            DispatchQueue.main.async { completion(.failure(error)) }
             return
         }
         let first: Bool = queue.sync {
@@ -78,9 +98,15 @@ final class AgentOptionsStore {
         DispatchQueue.global(qos: .userInitiated).async {
             let result = self.lookUp(agent)
             let callbacks: [(Result<[RunOption], Error>) -> Void] = self.queue.sync {
-                if case .success(let opts) = result, let fp = self.fingerprint(for: agent) {
-                    self.cache[agent.id] = CacheEntry(fingerprint: fp, options: opts, date: Date())
-                    self.saveCache()
+                if let fp = self.fingerprint(for: agent) {
+                    switch result {
+                    case .success(let opts):
+                        self.cache[agent.id] = CacheEntry(fingerprint: fp, options: opts, date: Date())
+                        self.failures[agent.id] = nil
+                        self.saveCache()
+                    case .failure(let error):
+                        self.failures[agent.id] = Failure(fingerprint: fp, error: error, date: Date())
+                    }
                 }
                 return self.waiting.removeValue(forKey: agent.id) ?? []
             }
@@ -89,8 +115,11 @@ final class AgentOptionsStore {
     }
 
     /// Quietly works out options for agents that have none cached, one at a time.
+    /// Agents whose lookup failed recently are skipped until the hour is up or their files change.
     func prefetch(_ agents: [Agent]) {
-        let missing = agents.filter { $0.cliName != nil && cachedOptions(for: $0) == nil }
+        let missing = agents.filter {
+            $0.cliName != nil && cachedOptions(for: $0) == nil && recentFailure(for: $0) == nil
+        }
         guard !missing.isEmpty else { return }
         DispatchQueue.global(qos: .utility).async {
             for agent in missing {
@@ -102,7 +131,7 @@ final class AgentOptionsStore {
     }
 
     func clearCache() {
-        queue.sync { cache = [:]; saveCache() }
+        queue.sync { cache = [:]; failures = [:]; saveCache() }
     }
 
     // MARK: Last choice per agent
@@ -196,19 +225,13 @@ final class AgentOptionsStore {
         var env = ProcessInfo.processInfo.environment
         for key in env.keys where key == "CLAUDECODE" || key.hasPrefix("CLAUDE_CODE_") { env.removeValue(forKey: key) }
         p.environment = env
-        let out = Pipe()
-        p.standardOutput = out
         p.standardError = FileHandle.nullDevice
         p.standardInput = FileHandle.nullDevice
-        do { try p.run() } catch { return .failure(LookupError.launchFailed(error.localizedDescription)) }
-
-        var timedOut = false
-        DispatchQueue.global().asyncAfter(deadline: .now() + 90) {
-            if p.isRunning { timedOut = true; p.terminate() }
-        }
-        let data = out.fileHandleForReading.readDataToEndOfFile()
-        p.waitUntilExit()
-        if timedOut { return .failure(LookupError.timedOut) }
+        let output: ProcessRunner.Output
+        do { output = try ProcessRunner.run(p, timeout: 90) }
+        catch { return .failure(LookupError.launchFailed(error.localizedDescription)) }
+        if output.timedOut { return .failure(LookupError.timedOut) }
+        let data = output.data
 
         // The JSON result is the last line that starts with "{" (shell startup may print first).
         guard let text = String(data: data, encoding: .utf8),

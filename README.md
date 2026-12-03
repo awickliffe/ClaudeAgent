@@ -120,7 +120,7 @@ In the agent picker, use the arrow keys and <kbd>Return</kbd>, or double-click a
 <summary><strong>Sessions</strong></summary>
 
 - Start new tabs in the last folder used, or in a fixed folder
-- Extra arguments for every `claude` command, for example `--model opus`
+- Extra arguments for every `claude` command, for example `--model opus`. Quotes group words and `~` means your home folder. Shell operators such as `;` or `|` are passed as plain text and never run.
 - Ask before closing a tab while Claude is running
 - Close the tab when Claude exits normally (on by default). If Claude stops with an error, the tab stays open and shows the exit code.
 - Use Claude to find each agent's run options (on by default), and re-read every agent's options
@@ -214,6 +214,7 @@ Sources/AgentCLI/
   About.swift                  About panel with the signed-in Claude account
   BundledFonts.swift           Registers the bundled font
   Migration.swift              Carries settings over from the app's former name
+  ProcessSupport.swift         Safe argument splitting; helper processes with timeouts
 docs/images/                   Images used in this README
 ```
 

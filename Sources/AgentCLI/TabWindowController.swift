@@ -18,6 +18,8 @@ final class TabWindowController: NSWindowController, NSWindowDelegate, LocalProc
     /// True when the app itself ended the session (tab closed, restart, quit).
     private var endedByApp = false
     private var settingsObserver: AnyCancellable?
+    /// Cursor style (DECSCUSR code) last sent to this tab's terminal.
+    private var appliedCursorStyle: Int?
 
     var sessionLabel: String {
         guard let agent else { return "New Tab" }
@@ -98,14 +100,18 @@ final class TabWindowController: NSWindowController, NSWindowDelegate, LocalProc
         window.contentView = tv
         window.makeFirstResponder(tv)
         terminal = tv
+        // A new terminal already starts with the cursor style from terminalOptions.
+        appliedCursorStyle = AppSettings.shared.decscusr
         applySettings()
 
         var command = "exec claude"
         if let name = agent.cliName { command += " --agent \(shellQuote(name))" }
-        let extra = AppSettings.shared.extraArguments.trimmingCharacters(in: .whitespacesAndNewlines)
-        if !extra.isEmpty { command += " " + extra }
+        // Extra arguments are split into words and each word is quoted, so the setting can't
+        // run shell commands (e.g. "; curl … | sh") with this app's macOS permissions.
+        for word in ShellWords.split(AppSettings.shared.extraArguments) { command += " " + shellQuote(word) }
         // The first message makes the agent start working right away (e.g. "all", "/loop qa loop").
-        if let prompt, !prompt.isEmpty { command += " " + shellQuote(prompt) }
+        // "--" ends the options, so a message that starts with "-" is never read as a flag.
+        if let prompt, !prompt.isEmpty { command += " -- " + shellQuote(prompt) }
 
         // Interactive login zsh so PATH matches Terminal (claude lives in ~/.local/bin via .zshrc).
         tv.startProcess(executable: "/bin/zsh",
@@ -138,7 +144,11 @@ final class TabWindowController: NSWindowController, NSWindowDelegate, LocalProc
     }
 
     private func applySettings() {
-        if let terminal { AppSettings.shared.apply(to: terminal, window: window) }
+        if let terminal {
+            let cursor = AppSettings.shared.decscusr
+            AppSettings.shared.apply(to: terminal, window: window, sendCursorStyle: cursor != appliedCursorStyle)
+            appliedCursorStyle = cursor
+        }
         updateTitle()
     }
 

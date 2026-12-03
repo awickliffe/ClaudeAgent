@@ -106,21 +106,48 @@ enum AgentCatalog {
         return first.uppercased() + s.dropFirst()
     }
 
-    /// Minimal YAML front matter reader: single-line `key: value` pairs.
+    /// Minimal YAML front matter reader: top-level `key: value` pairs, including block values
+    /// written as `key: |` (lines kept) or `key: >` (lines folded into one), and plain values
+    /// continued on indented lines.
     private static func frontMatter(_ text: String) -> [String: String]? {
         let lines = text.components(separatedBy: .newlines)
         guard lines.first?.trimmingCharacters(in: .whitespaces) == "---" else { return nil }
+        let body = Array(lines.dropFirst().prefix { $0.trimmingCharacters(in: .whitespaces) != "---" })
+
         var result: [String: String] = [:]
-        for line in lines.dropFirst() {
-            if line.trimmingCharacters(in: .whitespaces) == "---" { break }
+        var i = 0
+        while i < body.count {
+            let line = body[i]
+            i += 1
             guard let colon = line.firstIndex(of: ":"),
                   !line.hasPrefix(" "), !line.hasPrefix("\t") else { continue }
             let key = line[..<colon].trimmingCharacters(in: .whitespaces)
             var value = line[line.index(after: colon)...].trimmingCharacters(in: .whitespaces)
-            if value.count >= 2,
-               let f = value.first, let l = value.last,
-               (f == "\"" && l == "\"") || (f == "'" && l == "'") {
-                value = String(value.dropFirst().dropLast())
+
+            // Indented lines (and blank lines between them) that follow belong to this key.
+            var continuation: [String] = []
+            while i < body.count,
+                  body[i].hasPrefix(" ") || body[i].hasPrefix("\t") || body[i].trimmingCharacters(in: .whitespaces).isEmpty {
+                continuation.append(body[i].trimmingCharacters(in: .whitespaces))
+                i += 1
+            }
+            while continuation.last?.isEmpty == true { continuation.removeLast() }
+
+            if let style = value.first, style == "|" || style == ">", value.count <= 2 {
+                // Block scalar: "|" keeps line breaks, ">" folds lines into spaces.
+                value = style == "|"
+                    ? continuation.joined(separator: "\n")
+                    : continuation.split(separator: "", omittingEmptySubsequences: true)
+                        .map { $0.joined(separator: " ") }.joined(separator: "\n")
+            } else {
+                if !continuation.isEmpty {
+                    value = ([value] + continuation.filter { !$0.isEmpty }).joined(separator: " ")
+                }
+                if value.count >= 2,
+                   let f = value.first, let l = value.last,
+                   (f == "\"" && l == "\"") || (f == "'" && l == "'") {
+                    value = String(value.dropFirst().dropLast())
+                }
             }
             result[key] = value
         }
