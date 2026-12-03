@@ -31,8 +31,8 @@ When the app starts, and each time you open a new tab, it asks which agent to ru
 ## Build and install
 
 ```bash
-git clone https://github.com/awickliffe/ClaudeCLI.git
-cd ClaudeCLI
+git clone https://github.com/awickliffe/ClaudeAgent.git
+cd ClaudeAgent
 ./build.sh --install
 ```
 
