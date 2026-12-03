@@ -130,10 +130,13 @@ private struct AboutView: View {
             Divider()
 
             VStack(spacing: 6) {
-                Text(BundledFonts.notice)
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
+                VStack(spacing: 8) {
+                    Text(BundledFonts.fontNotice)
+                    Text(BundledFonts.terminalNotice)
+                }
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
                 Button("Show License Files") {
                     if let dir = Bundle.main.resourceURL?.appendingPathComponent("Licenses") {
                         NSWorkspace.shared.open(dir)

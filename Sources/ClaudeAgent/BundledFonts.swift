@@ -11,9 +11,8 @@ import CoreText
 enum BundledFonts {
     static let defaultFontName = "CourierPrimeCode-Regular"
     static let displayName = "Courier Prime Code"
-    static let notice = "Courier Prime Code © 2015 Quote-Unquote Apps, licensed under the SIL Open Font License 1.1.\n"
-        + "Terminal by SwiftTerm © Miguel de Icaza and contributors, MIT License.\n"
-        + "License texts: Claude Agent.app/Contents/Resources/Licenses"
+    static let fontNotice = "Courier Prime Code © 2015 Quote-Unquote Apps, licensed under the SIL Open Font License 1.1."
+    static let terminalNotice = "Terminal by SwiftTerm © Miguel de Icaza and contributors, MIT License."
 
     /// Makes the bundled fonts available to this app only (nothing is installed system-wide).
     static func register() {
