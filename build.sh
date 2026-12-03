@@ -53,8 +53,9 @@ cp .build/checkouts/SwiftTerm/LICENSE "$APP/Contents/Resources/Licenses/SwiftTer
 cp Resources/Fonts/OFL.txt "$APP/Contents/Resources/Licenses/CourierPrimeCode-OFL.txt"
 
 # Signing.
-# - Everyday builds use a stable identity so macOS keeps the permissions you've granted across
-#   rebuilds. Ad-hoc signing ("-") changes the app's identity on every build, so macOS asks again.
+# - Everyday builds use a stable identity (Developer ID if you have one, else Apple Development)
+#   so macOS keeps the permissions you've granted across rebuilds. Ad-hoc signing ("-") changes
+#   the app's identity on every build, so macOS asks again.
 # - Distribution builds need a Developer ID Application certificate and a secure timestamp.
 # - Both use the hardened runtime, which notarization requires.
 # Override with SIGN_IDENTITY="<name or SHA-1>".
@@ -68,8 +69,10 @@ if (( DISTRIBUTION )); then
   fi
   codesign --force --options runtime --timestamp --sign "$IDENTITY" "$APP"
 else
-  IDENTITY="${SIGN_IDENTITY:-$(print -r -- "$identities" \
-    | awk '/"(Apple Development|Developer ID Application):/ {print $2; exit}')}"
+  # Prefer Developer ID, so local builds share the released app's identity and macOS keeps
+  # its permissions when you switch between them; fall back to Apple Development.
+  IDENTITY="${SIGN_IDENTITY:-$(print -r -- "$identities" | awk '/"Developer ID Application:/ {print $2; exit}')}"
+  [[ -n "$IDENTITY" ]] || IDENTITY="$(print -r -- "$identities" | awk '/"Apple Development:/ {print $2; exit}')"
   if [[ -z "$IDENTITY" ]]; then
     IDENTITY="-"
     echo "warning: no code-signing certificate found; signing ad-hoc (macOS will re-ask for permissions after each build)" >&2

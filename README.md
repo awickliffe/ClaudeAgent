@@ -83,7 +83,7 @@ cd AgentCLI
 This builds `build/Agent CLI.app` and copies it to `~/Applications`. Leave out `--install` to build only, and add `--universal` for an app that runs on both Apple silicon and Intel Macs.
 
 > [!NOTE]
-> `build.sh` signs the app with your first *Apple Development* or *Developer ID Application* certificate. To use a different one, set `SIGN_IDENTITY`. A stable signature lets macOS remember the permissions you grant. Without a certificate, the app is signed ad hoc, and macOS asks for permissions again after every rebuild.
+> `build.sh` signs the app with your *Developer ID Application* certificate if you have one, otherwise with your *Apple Development* certificate. To use a different one, set `SIGN_IDENTITY`. A stable signature lets macOS remember the permissions you grant. Using Developer ID gives local builds the same identity as published releases, so switching between them keeps those permissions. Without a certificate, the app is signed ad hoc, and macOS asks for permissions again after every rebuild.
 
 ## Usage
 
